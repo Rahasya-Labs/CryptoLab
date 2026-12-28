@@ -2,6 +2,8 @@
 
 use pulldown_cmark::{Options, Parser, html};
 
+use crate::app::BASE;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Demo {
     Shift,
@@ -55,9 +57,14 @@ fn push_html(blocks: &mut Vec<Block>, text: &mut String) {
         for (id, _) in headings(text) {
             rendered = rendered.replacen("<h2>", &format!("<h2 id=\"{id}\">"), 1);
         }
-        blocks.push(Block::Html(rendered));
+        blocks.push(Block::Html(with_base(&rendered, BASE)));
     }
     text.clear();
+}
+
+/// Lesson links start at the root of the site, which may be a folder on its host.
+fn with_base(html: &str, base: &str) -> String {
+    html.replace("href=\"/", &format!("href=\"{base}/"))
 }
 
 /// The id and title of each main heading, for links within the page.
@@ -138,6 +145,17 @@ mod tests {
         assert_eq!(
             parse_body("{{demo:hanuman}}").unwrap(),
             [Block::Demo(Demo::Hanuman)]
+        );
+    }
+
+    #[test]
+    fn links_within_the_site_get_its_base() {
+        let html =
+            "<a href=\"/learn/a\">A</a> <a href=\"https://b.in/\">B</a> <a href=\"#c\">C</a>";
+        assert_eq!(with_base(html, ""), html);
+        assert_eq!(
+            with_base(html, "/CryptoLab"),
+            html.replace("/learn/a", "/CryptoLab/learn/a")
         );
     }
 

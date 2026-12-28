@@ -3,6 +3,7 @@ use leptos_meta::Title;
 use leptos_router::{components::A, hooks::use_params_map};
 
 use crate::{
+    app::page,
     components::{
         decipher::Decipher,
         demos::DemoView,
@@ -140,5 +141,8 @@ fn LessonView(section: &'static Section, index: usize, focus_title: bool) -> imp
 }
 
 fn address(section: &Section, index: usize) -> String {
-    format!("/learn/{}/{}", section.slug, section.lessons[index].slug)
+    page(&format!(
+        "/learn/{}/{}",
+        section.slug, section.lessons[index].slug
+    ))
 }

@@ -2,6 +2,8 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::components::A;
 
+use crate::app::page;
+
 use crate::components::{
     decipher::Decipher,
     fingerprint::Fingerprint,
@@ -65,13 +67,13 @@ pub fn HomePage() -> impl IntoView {
                             </p>
                             <div class="actions">
                                 <A
-                                    href="/learn/introduction/what-is-cryptography"
+                                    href=page("/learn/introduction/what-is-cryptography")
                                     attr:class="button button-primary"
                                 >
                                     "Start learning"
                                     <IconView icon=Icon::ArrowRight />
                                 </A>
-                                <A href="/learn" attr:class="button">
+                                <A href=page("/learn") attr:class="button">
                                     "See all lessons"
                                 </A>
                             </div>
@@ -81,7 +83,7 @@ pub fn HomePage() -> impl IntoView {
                             <Fingerprint text="CryptoLab" />
                             <p class="fingerprint-note">
                                 "This pattern is the SHA-256 fingerprint of the word CryptoLab. Every lesson has its own. "
-                                <A href="/learn/introduction/encoding-encryption-hashing">
+                                <A href=page("/learn/introduction/encoding-encryption-hashing")>
                                     "Learn what a fingerprint is"
                                 </A>
                             </p>
@@ -97,7 +99,7 @@ pub fn HomePage() -> impl IntoView {
                             <SymbolView symbol=Symbol::Diya />
                             <div>
                                 <h3>
-                                    <A href="/learn">"Introduction to cryptography"</A>
+                                    <A href=page("/learn")>"Introduction to cryptography"</A>
                                 </h3>
                                 <p>
                                     "What it is, where it came from and how the pieces fit together. Eight lessons, ready to read."

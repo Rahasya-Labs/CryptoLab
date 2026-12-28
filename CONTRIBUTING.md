@@ -25,7 +25,7 @@ Never include real passwords, keys or private data in an issue.
    trunk build
    ```
 
-5. Open a pull request that explains what changed and why.
+5. Open a pull request that explains what changed and why. GitHub runs the same checks on it.
 
 ## Guidelines
 

@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
-use crate::components::logo::Logo;
+use crate::{app::page, components::logo::Logo};
 
 #[component]
 pub fn SiteFooter() -> impl IntoView {
@@ -18,10 +18,10 @@ pub fn SiteFooter() -> impl IntoView {
                     </p>
                 </div>
                 <nav aria-label="Footer">
-                    <A href="/">"Home"</A>
-                    <A href="/learn">"Learn"</A>
-                    <A href="/aes">"AES"</A>
-                    <A href="/design">"Design system"</A>
+                    <A href=page("/")>"Home"</A>
+                    <A href=page("/learn")>"Learn"</A>
+                    <A href=page("/aes")>"AES"</A>
+                    <A href=page("/design")>"Design system"</A>
                 </nav>
                 <p class="footer-note">
                     "CryptoLab is for learning only. Do not use its code to protect real data. Open source under the MIT licence."

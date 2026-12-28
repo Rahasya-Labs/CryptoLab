@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 use leptos_router::components::A;
 
-use crate::lessons::SECTIONS;
+use crate::{app::page, lessons::SECTIONS};
 
 #[component]
 pub fn LearnPage() -> impl IntoView {
@@ -15,11 +15,7 @@ pub fn LearnPage() -> impl IntoView {
                 .map(|lesson| {
                     view! {
                         <li>
-                            <h3><A href=format!(
-                                "/learn/{}/{}",
-                                section.slug,
-                                lesson.slug,
-                            )>{lesson.title}</A></h3>
+                            <h3><A href=page(&format!("/learn/{}/{}", section.slug, lesson.slug))>{lesson.title}</A></h3>
                             <p>{lesson.summary}</p>
                         </li>
                     }

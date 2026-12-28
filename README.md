@@ -8,6 +8,8 @@ CryptoLab is an open-source platform for learning how cryptographic algorithms w
 
 > **For learning only.** The code here exposes the internal steps of algorithms so they can be studied. It has not been audited. Do not use it to protect real data.
 
+**Read it online:** <https://rahasya-labs.github.io/CryptoLab/>
+
 ## Status
 
 Early development. The first section, an introduction to cryptography, is ready to read. Next come the ciphers used before computers, then modern cryptography, public keys and real systems, and post-quantum cryptography.
@@ -39,6 +41,8 @@ trunk build --release
 ```
 
 The release build is written to `dist/`. When hosting it, serve `index.html` for unknown paths so that links such as `/aes` open directly.
+
+Every change to `main` is published to GitHub Pages by `.github/build-pages.sh`, which builds the site for a folder instead of the root.
 
 ## Code layout
 

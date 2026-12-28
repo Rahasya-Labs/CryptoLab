@@ -15,6 +15,18 @@ use crate::{
     theme::Theme,
 };
 
+/// The folder that the site is served from, such as `/CryptoLab`. Empty at the root of a host.
+/// Set `SITE_BASE` when building.
+pub const BASE: &str = match option_env!("SITE_BASE") {
+    Some(base) => base,
+    None => "",
+};
+
+/// The address of a page, for links. The router leaves addresses that begin with `/` as they are.
+pub fn page(path: &str) -> String {
+    format!("{BASE}{path}")
+}
+
 #[component]
 pub fn App() -> impl IntoView {
     provide_meta_context();
@@ -27,7 +39,7 @@ pub fn App() -> impl IntoView {
             if page.is_empty() { "CryptoLab".to_string() } else { format!("{page} | CryptoLab") }
         } />
         <KolamField />
-        <Router>
+        <Router base=BASE>
             <SiteHeader />
             <main id="main" tabindex="-1">
                 <Routes fallback=NotFoundPage>
@@ -40,5 +52,27 @@ pub fn App() -> impl IntoView {
             </main>
             <SiteFooter />
         </Router>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    #[test]
+    fn links_use_the_base_of_the_site() {
+        for folder in ["src/pages", "src/components"] {
+            for file in fs::read_dir(folder).unwrap() {
+                let path = file.unwrap().path();
+                if path.is_file() {
+                    let source = fs::read_to_string(&path).unwrap();
+                    assert!(
+                        !source.contains("href=\"/"),
+                        "{}: write href=page(\"/...\")",
+                        path.display()
+                    );
+                }
+            }
+        }
     }
 }
