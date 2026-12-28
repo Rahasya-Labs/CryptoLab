@@ -1,0 +1,287 @@
+//! The history timelines. Every event names a source.
+
+pub struct Event {
+    /// Approximate year, negative for BCE. Used only to test the order.
+    #[cfg_attr(not(test), expect(dead_code))]
+    pub sort_year: i32,
+    pub date: &'static str,
+    pub title: &'static str,
+    pub text: &'static str,
+    /// Historians disagree about what happened or what it meant.
+    pub debated: bool,
+    pub source_name: &'static str,
+    pub source_url: &'static str,
+}
+
+pub static EARLY: &[Event] = &[
+    Event {
+        sort_year: -1900,
+        date: "c. 1900 BCE",
+        title: "Unusual hieroglyphs in an Egyptian tomb",
+        text: "The tomb of Khnumhotep II contains altered hieroglyphs. This is often called the first cryptography, but the aim may have been dignity rather than secrecy.",
+        debated: true,
+        source_name: "Puzz Culture: Does the history of cryptography begin in ancient Egypt?",
+        source_url: "https://puzzculture.com/tag/khnumhotep",
+    },
+    Event {
+        sort_year: -1500,
+        date: "c. 1500 BCE",
+        title: "A hidden recipe in Mesopotamia",
+        text: "A clay tablet is said to disguise a recipe for pottery glaze with rare readings of its signs. If so, it protected a trade secret. Published dates for glaze tablets vary.",
+        debated: true,
+        source_name: "Wikipedia: History of cryptography",
+        source_url: "https://en.wikipedia.org/wiki/History_of_cryptography",
+    },
+    Event {
+        sort_year: -450,
+        date: "5th century BCE onward",
+        title: "The Spartan scytale",
+        text: "A strip wound around a rod, with a message written across the turns. Plutarch describes it as a secret-message device, but some historians doubt it was used that way.",
+        debated: true,
+        source_name: "Wikipedia: Scytale",
+        source_url: "https://en.wikipedia.org/wiki/Scytale",
+    },
+    Event {
+        sort_year: -300,
+        date: "Ancient India",
+        title: "Cipher-writing in the Arthashastra",
+        text: "This treatise on statecraft has spies pass on information by gūḍhalekhya, translated as “cipher-writing”. It does not explain the method. Scholars debate when the text was written.",
+        debated: false,
+        source_name: "Arthashastra, Book I, chapter 12, translated by R. Shamasastry",
+        source_url: "https://en.wikisource.org/wiki/Arthashastra/Book_I",
+    },
+    Event {
+        sort_year: -50,
+        date: "1st century BCE",
+        title: "Caesar shifts the alphabet",
+        text: "Suetonius reports that Julius Caesar wrote private letters by replacing each letter with another a fixed distance along the alphabet.",
+        debated: false,
+        source_name: "Suetonius, The Lives of the Twelve Caesars",
+        source_url: "https://www.gutenberg.org/files/6400/6400-h/6400-h.htm",
+    },
+    Event {
+        sort_year: 300,
+        date: "Early centuries CE",
+        title: "Secret speech in the Kamasutra",
+        text: "The text lists mlecchita-vikalpa, a kind of secret speech or writing, among the arts to learn. The letter-swapping methods linked to it come from a commentary written centuries later. The dates are uncertain.",
+        debated: false,
+        source_name: "Wikipedia: Mlecchita vikalpa",
+        source_url: "https://en.wikipedia.org/wiki/Mlecchita_vikalpa",
+    },
+    Event {
+        sort_year: 850,
+        date: "c. 850",
+        title: "Al-Kindi breaks ciphers by counting",
+        text: "In Baghdad, the scholar al-Kindi writes the earliest known explanation of frequency analysis: common letters stay common, even in disguise.",
+        debated: false,
+        source_name: "Simon Singh: Arab code breakers",
+        source_url: "https://simonsingh.net/media/articles/maths-and-science/arab-code-breakers",
+    },
+    Event {
+        sort_year: 1100,
+        date: "10th to 13th century",
+        title: "Two Indian ciphers, written down",
+        text: "A commentary on the Kamasutra describes two ways to swap letters, named after Kautilya and Muladeva. The second survives as a complete list of pairs. The date is an estimate.",
+        debated: false,
+        source_name: "Introduction to the Avantisundarikathasara, which quotes the verse",
+        source_url: "https://ambuda.org/proofing/avntisundriikthaasaarh/13/revision/26509",
+    },
+    Event {
+        sort_year: 1553,
+        date: "1553",
+        title: "Bellaso’s repeating key",
+        text: "Giovan Battista Bellaso publishes a cipher that changes the alphabet from letter to letter, using a repeating keyword. It was later credited to Blaise de Vigenère.",
+        debated: false,
+        source_name: "Wikipedia: Giovan Battista Bellaso",
+        source_url: "https://en.wikipedia.org/wiki/Giovan_Battista_Bellaso",
+    },
+    Event {
+        sort_year: 1863,
+        date: "1863",
+        title: "The repeating key falls",
+        text: "Friedrich Kasiski publishes a general attack on repeating-key ciphers. Charles Babbage had found one earlier but never published it.",
+        debated: false,
+        source_name: "Wikipedia: Kasiski examination",
+        source_url: "https://en.wikipedia.org/wiki/Kasiski_examination",
+    },
+    Event {
+        sort_year: 1882,
+        date: "1882",
+        title: "A banker describes the one-time pad",
+        text: "Frank Miller of California publishes a telegraph code that uses each random key only once. His work was forgotten until 2011.",
+        debated: false,
+        source_name: "Steven Bellovin, Columbia University",
+        source_url: "https://www.cs.columbia.edu/~smb/talks/crypthistory-otp.pdf",
+    },
+    Event {
+        sort_year: 1883,
+        date: "1883",
+        title: "Kerckhoffs sets the rule",
+        text: "Auguste Kerckhoffs argues that a military cipher must stay secure even if the enemy captures the system. Only the key should need protecting.",
+        debated: false,
+        source_name: "Fabien Petitcolas: La cryptographie militaire",
+        source_url: "https://www.petitcolas.net/kerckhoffs/index.html",
+    },
+];
+
+pub static MODERN: &[Event] = &[
+    Event {
+        sort_year: 1917,
+        date: "1917",
+        title: "The Zimmermann Telegram",
+        text: "British cryptographers read a secret German offer to Mexico. Its publication helps turn American opinion towards entering the First World War.",
+        debated: false,
+        source_name: "US National Archives",
+        source_url: "https://www.archives.gov/education/lessons/zimmermann",
+    },
+    Event {
+        sort_year: 1917,
+        date: "1917–1919",
+        title: "Vernam’s cipher machine",
+        text: "Gilbert Vernam combines a message with a key tape, automatically. From his work and Joseph Mauborgne’s comes the idea of a random key that never repeats. Historians disagree about who contributed what.",
+        debated: true,
+        source_name: "Steven Bellovin: Vernam, Mauborgne, and Friedman",
+        source_url: "https://www.cs.columbia.edu/~smb/blog/2014-05/2014-05-16.html",
+    },
+    Event {
+        sort_year: 1917,
+        date: "1917",
+        title: "Letters of Indian revolutionaries are read",
+        text: "In the United States, Elizebeth and William Friedman solve coded letters about a German-backed plan for a rising against British rule in India. He testifies at the trial in Chicago.",
+        debated: false,
+        source_name: "US Army Intelligence Center of Excellence",
+        source_url: "https://www.dvidshub.net/news/455772/friedman-testifies-hindu-conspiracy-trial-19-oct-1917",
+    },
+    Event {
+        sort_year: 1932,
+        date: "1932",
+        title: "Poland solves Enigma",
+        text: "The mathematician Marian Rejewski works out the wiring of the German military Enigma without having seen the machine, helped by documents from French intelligence.",
+        debated: false,
+        source_name: "Wikipedia: Cryptanalysis of the Enigma",
+        source_url: "https://en.wikipedia.org/wiki/Cryptanalysis_of_the_Enigma",
+    },
+    Event {
+        sort_year: 1939,
+        date: "1939–1945",
+        title: "Codebreaking at industrial scale",
+        text: "Thousands of people at Bletchley Park read messages from Enigma and the Lorenz machine. Colossus, an early electronic computer, speeds up the work on Lorenz.",
+        debated: false,
+        source_name: "The National Museum of Computing",
+        source_url: "https://www.tnmoc.org/colossus",
+    },
+    Event {
+        sort_year: 1942,
+        date: "1942–1945",
+        title: "Codebreakers on a hill in Delhi",
+        text: "The Wireless Experimental Centre, an outpost of Bletchley Park, works on Japanese military messages from Ramjas College on Anand Parbat.",
+        debated: false,
+        source_name: "Wikipedia: Wireless Experimental Centre",
+        source_url: "https://en.wikipedia.org/wiki/Wireless_Experimental_Centre",
+    },
+    Event {
+        sort_year: 1949,
+        date: "1949",
+        title: "Secrecy becomes mathematics",
+        text: "Claude Shannon publishes “Communication Theory of Secrecy Systems” and explains exactly what perfect secrecy requires.",
+        debated: false,
+        source_name: "Wikipedia: Communication Theory of Secrecy Systems",
+        source_url: "https://en.wikipedia.org/wiki/Communication_Theory_of_Secrecy_Systems",
+    },
+    Event {
+        sort_year: 1970,
+        date: "1970–1974",
+        title: "Public keys, in secret",
+        text: "James Ellis, Clifford Cocks and Malcolm Williamson develop public-key ideas at the British agency GCHQ. The world does not learn of it until 1997.",
+        debated: false,
+        source_name: "Wikipedia: James H. Ellis",
+        source_url: "https://en.wikipedia.org/wiki/James_H._Ellis",
+    },
+    Event {
+        sort_year: 1976,
+        date: "1976",
+        title: "Public keys, in public",
+        text: "Whitfield Diffie and Martin Hellman publish “New Directions in Cryptography”. Two strangers can now agree on a secret over an open line.",
+        debated: false,
+        source_name: "Diffie and Hellman, New Directions in Cryptography",
+        source_url: "https://ee.stanford.edu/~hellman/publications/24.pdf",
+    },
+    Event {
+        sort_year: 1977,
+        date: "1977",
+        title: "DES becomes a public standard",
+        text: "The United States adopts DES, a cipher for government and business data. Anyone can read and study it.",
+        debated: false,
+        source_name: "NIST FIPS 46",
+        source_url: "https://csrc.nist.gov/pubs/fips/46/final",
+    },
+    Event {
+        sort_year: 1977,
+        date: "1977",
+        title: "RSA",
+        text: "Ron Rivest, Adi Shamir and Leonard Adleman invent RSA, which uses one key to publish and one to keep. The paper appears in 1978.",
+        debated: false,
+        source_name: "Rivest, Shamir and Adleman, the RSA paper",
+        source_url: "https://people.csail.mit.edu/rivest/Rsapaper.pdf",
+    },
+    Event {
+        sort_year: 2001,
+        date: "2001",
+        title: "AES replaces DES",
+        text: "After an open international competition, NIST standardises AES. It is still in use today.",
+        debated: false,
+        source_name: "NIST FIPS 197",
+        source_url: "https://csrc.nist.gov/pubs/fips/197/final",
+    },
+    Event {
+        sort_year: 2002,
+        date: "2002",
+        title: "A prime-number proof from Kanpur",
+        text: "Manindra Agrawal, Neeraj Kayal and Nitin Saxena of IIT Kanpur find a method that is always right, and provably efficient, for telling whether a number is prime.",
+        debated: false,
+        source_name: "Annals of Mathematics: PRIMES is in P",
+        source_url: "https://annals.math.princeton.edu/2004/160-2/p12",
+    },
+    Event {
+        sort_year: 2017,
+        date: "2017",
+        title: "SHA-1 is broken in practice",
+        text: "Researchers produce two different files with the same SHA-1 fingerprint, the first public collision for the full function.",
+        debated: false,
+        source_name: "Stevens and others, The First Collision for Full SHA-1",
+        source_url: "https://eprint.iacr.org/2017/190",
+    },
+    Event {
+        sort_year: 2018,
+        date: "2018",
+        title: "TLS 1.3",
+        text: "The protocol that protects web traffic is redesigned. Many old and weak options are removed.",
+        debated: false,
+        source_name: "RFC 8446",
+        source_url: "https://www.rfc-editor.org/rfc/rfc8446",
+    },
+    Event {
+        sort_year: 2024,
+        date: "2024",
+        title: "Post-quantum standards",
+        text: "NIST publishes the first three standards from its post-quantum project, designed to resist attacks by future quantum computers.",
+        debated: false,
+        source_name: "NIST announcement, 13 August 2024",
+        source_url: "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards",
+    },
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn events_are_in_order_and_sourced() {
+        for events in [EARLY, MODERN] {
+            assert!(events.is_sorted_by_key(|e| e.sort_year));
+            assert!(events.iter().all(|e| !e.source_name.is_empty()));
+            assert!(events.iter().all(|e| e.source_url.starts_with("https://")));
+        }
+        assert_eq!((EARLY.len(), MODERN.len()), (12, 16));
+    }
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn how cryptography works through clear explanations and step-by-step visualizations. Free and open source.">
+    <meta name="color-scheme" content="dark light">
+    <title>CryptoLab</title>
+    <script>
+        // Set the theme before the first paint: the reader's choice, else the device setting.
+        (() => {
+            let theme = null;
+            try { theme = localStorage.getItem("theme"); } catch { /* storage blocked */ }
+            if (theme !== "light" && theme !== "dark") {
+                theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+            }
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <link data-trunk rel="icon" href="assets/favicon.svg">
+    <link data-trunk rel="copy-file" href="assets/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link data-trunk rel="copy-dir" href="assets/fonts">
+    <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link data-trunk rel="css" href="assets/styles.css">
+    <!-- Cargo optimizes for size, so builds need no wasm-opt download. -->
+    <link data-trunk rel="rust" data-wasm-opt="0">
+</head>
+<body>
+    <noscript>CryptoLab runs in your browser using WebAssembly. Turn on JavaScript to use it.</noscript>
+</body>
+</html>

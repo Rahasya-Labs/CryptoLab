@@ -1,0 +1,3 @@
+[serve]
+# 8080 is often taken by other local services.
+port = 8088

@@ -1,0 +1,31 @@
+[package]
+name = "cryptolab"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Interactive, open-source cryptography learning platform"
+license = "MIT"
+publish = false
+
+[dependencies]
+leptos = { version = "0.8.23", features = ["csr"] }
+leptos_meta = "0.8"
+leptos_router = "0.8"
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+web-sys = { version = "0.3.108", features = [
+    "CanvasRenderingContext2d",
+    "CssStyleDeclaration",
+    "DomRect",
+    "HtmlCanvasElement",
+    "MediaQueryList",
+    "NodeList",
+    "Performance",
+    "Storage",
+] }
+
+# Keep the WebAssembly download small.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
