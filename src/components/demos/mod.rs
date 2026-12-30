@@ -3,13 +3,20 @@
 mod cipher_wheel;
 mod compare_hashes;
 mod encoding;
+mod first_letters;
 mod hanuman;
+mod homophones;
+mod horse_verse;
+mod moving_letters;
+mod polybius;
 mod send_message;
 mod shift;
 mod shift_rows;
 mod shift_steps;
+mod substitution;
 mod timeline;
 mod try_every_key;
+mod workbench;
 mod xor;
 
 use leptos::prelude::*;
@@ -34,5 +41,14 @@ pub fn DemoView(demo: Demo) -> impl IntoView {
         Demo::ShiftRows => view! { <shift_rows::ShiftRowsDemo /> }.into_any(),
         Demo::Xor => view! { <xor::XorDemo /> }.into_any(),
         Demo::CompareHashes => view! { <compare_hashes::CompareHashesDemo /> }.into_any(),
+        Demo::FirstLetters => view! { <first_letters::FirstLettersDemo /> }.into_any(),
+        Demo::Scytale => view! { <moving_letters::ScytaleDemo /> }.into_any(),
+        Demo::RailFence => view! { <moving_letters::RailFenceDemo /> }.into_any(),
+        Demo::Columns => view! { <moving_letters::ColumnsDemo /> }.into_any(),
+        Demo::HorseVerse => view! { <horse_verse::HorseVerseDemo /> }.into_any(),
+        Demo::Substitution => view! { <substitution::SubstitutionDemo /> }.into_any(),
+        Demo::Polybius => view! { <polybius::PolybiusDemo /> }.into_any(),
+        Demo::Workbench => view! { <workbench::WorkbenchDemo /> }.into_any(),
+        Demo::Homophones => view! { <homophones::HomophonesDemo /> }.into_any(),
     }
 }

@@ -44,7 +44,7 @@ There is still a reason to act early. Someone could record encrypted traffic tod
 - The key should be the only secret.
 - Real systems combine several tools.
 
-Next comes Section 2, on writing in secret by hand: the ciphers used before computers, and how to break each one. It is being prepared.
+Next comes Section 2, on [writing in secret by hand](/learn/by-hand/hiding-a-message): the ciphers people used before computers, and how to break them.
 
 ## Check yourself
 

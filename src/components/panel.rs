@@ -32,6 +32,7 @@ pub fn TextField(id: &'static str, label: &'static str, value: RwSignal<String>)
 pub fn RangeField(
     id: &'static str,
     label: &'static str,
+    #[prop(optional)] min: u8,
     max: u8,
     value: RwSignal<u8>,
 ) -> impl IntoView {
@@ -40,7 +41,7 @@ pub fn RangeField(
         <input
             id=id
             type="range"
-            min="0"
+            min=min.to_string()
             max=max.to_string()
             prop:value=move || value.get().to_string()
             on:input:target=move |ev| {

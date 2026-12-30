@@ -1,4 +1,9 @@
 pub mod aes;
 pub mod encoding;
+pub mod frequency;
+pub mod homophonic;
+pub mod polybius;
 pub mod sha256;
 pub mod shift;
+pub mod substitution;
+pub mod transposition;

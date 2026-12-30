@@ -5,6 +5,10 @@ use leptos::prelude::*;
 use leptos_meta::Title;
 
 use crate::{
+    algorithms::{
+        frequency::{WORKBENCH, counts},
+        transposition::scytale_order,
+    },
     components::{
         alphabet_strip::AlphabetStrip,
         badge::{Badge, Status},
@@ -15,6 +19,8 @@ use crate::{
         demos::DemoView,
         fingerprint::Fingerprint,
         icon::{GlyphView, Icon, IconView, PADLOCK, SPEECH},
+        letter_bars::{LetterBars, ranked},
+        letter_grid::{Layout, LetterGrid},
         logo::Logo,
         motion_toggle::MotionToggle,
         panel::{BlockField, Panel, RangeField, ResultField, TextField},
@@ -507,6 +513,10 @@ fn Motion() -> impl IntoView {
     let replays = Trigger::new();
     let step = RwSignal::new(0_usize);
     let grid_step = RwSignal::new(0_usize);
+    let letters_step = RwSignal::new(0_usize);
+    let grid_letters: Vec<char> = "MEETMEATNINE".chars().collect();
+    let places = (0..12).map(|place| (place / 4, place % 4)).collect();
+    let grid_layout = Layout::new(places, &scytale_order(12, 3), |place| place.1);
     let key = RwSignal::new(3_u8);
     let byte = RwSignal::new(0b0100_1110_u8);
     let tracks = MOTION
@@ -652,6 +662,35 @@ fn Motion() -> impl IntoView {
                 </div>
             </Specimen>
             <Specimen
+                name="Letter grid"
+                source="letter_grid::LetterGrid"
+                when="A message written in a pattern. Letters slide into a line as they are read, one group for each step."
+                code="<LetterGrid letters layout step />"
+            >
+                <LetterGrid letters=grid_letters layout=grid_layout step=letters_step />
+                <StepPlayer step=letters_step last=4 />
+            </Specimen>
+            <Specimen
+                name="Verse"
+                source=".verse"
+                when="A Sanskrit verse in a lesson. Set its language, and never mark it as a warning."
+                code="<p class=\"verse\" lang=\"sa\">...</p>"
+            >
+                <p class="verse" lang="sa">
+                    "स्थिरागसां सदाराध्या विहताकततामता ।"
+                    <br />
+                    "सत्पादुके सरासा मा रङ्गराजपदं नय ॥"
+                </p>
+            </Specimen>
+            <Specimen
+                name="Letter bars"
+                source="letter_bars::LetterBars"
+                when="How often letters or signs appear. Give two charts the same top to compare them."
+                code="<LetterBars title=\"This message\" bars top />"
+            >
+                <LetterBars title="Letters in a message" bars=ranked(&counts(WORKBENCH)) top=58_u32 />
+            </Specimen>
+            <Specimen
                 name="Bit row"
                 source="bit_row::BitRow"
                 when="One byte as eight squares. The reader can flip them when that teaches something."
@@ -676,6 +715,15 @@ fn Demos() -> impl IntoView {
         ("shift", Demo::Shift),
         ("try-every-key", Demo::TryEveryKey),
         ("encoding", Demo::Encoding),
+        ("first-letters", Demo::FirstLetters),
+        ("scytale", Demo::Scytale),
+        ("rail-fence", Demo::RailFence),
+        ("columns", Demo::Columns),
+        ("horse-verse", Demo::HorseVerse),
+        ("substitution", Demo::Substitution),
+        ("polybius", Demo::Polybius),
+        ("workbench", Demo::Workbench),
+        ("homophones", Demo::Homophones),
     ]
     .map(|(name, demo)| {
         view! {

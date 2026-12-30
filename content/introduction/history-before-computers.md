@@ -35,7 +35,7 @@ This is **frequency analysis**. From then on, codemakers and codebreakers pushed
 
 By the 1880s, the telegraph was carrying huge numbers of messages, and Kerckhoffs asked what a good cipher should be. His answer still guides the field, and [a later lesson](/learn/introduction/what-makes-a-cipher-strong) is built on it.
 
-In Section 2, you will use these ciphers yourself, and then break them.
+In [Section 2](/learn/by-hand/hiding-a-message), you will use some of these ciphers yourself, and then break them.
 
 ## Check yourself
 
