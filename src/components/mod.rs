@@ -8,6 +8,8 @@ pub mod demos;
 pub mod fingerprint;
 pub mod icon;
 pub mod kolam;
+pub mod letter_bars;
+pub mod letter_grid;
 pub mod logo;
 pub mod motion_toggle;
 pub mod panel;
