@@ -31,7 +31,8 @@ pub fn encrypt(text: &str) -> Vec<u8> {
         .collect()
 }
 
-/// Undoes [`encrypt`], in capitals. Numbers above 99 are left out.
+/// Undoes [`encrypt`], in capitals. No demo needs it, so only the tests have it.
+#[cfg(test)]
 pub fn decrypt(message: &[u8]) -> String {
     let table: Vec<Vec<u8>> = (0..26).map(numbers).collect();
     message
@@ -67,6 +68,6 @@ mod tests {
     fn the_counts_are_much_flatter() {
         let message = encrypt(WORKBENCH);
         let most = (0..100).map(|n| message.iter().filter(|&&m| m == n).count());
-        assert!(most.max().unwrap() <= 10);
+        assert_eq!(most.max(), Some(8));
     }
 }

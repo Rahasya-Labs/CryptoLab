@@ -38,7 +38,7 @@ Never include real passwords, keys or private data in an issue.
 - Treat sacred symbols with respect. Never put them on buttons, warnings or broken ciphers.
 - Pages must work at 360 px and fill a 1920 px screen, in both themes, by keyboard and with reduced motion. Text needs a contrast of at least 4.5:1, and colour must never be the only signal.
 
-**Lessons.** Lesson text lives in `content/` as Markdown. End each lesson with three self-check questions and its sources. To add a demo, put a marker such as `{{demo:shift}}` on its own line.
+**Lessons.** Lesson text lives in `content/` as Markdown. The build turns it into HTML, so readers do not download a Markdown parser. End each lesson with three self-check questions and its sources. To add a demo, put a marker such as `{{demo:shift}}` on its own line.
 
 **Security.** This is teaching code. Do not present it as safe for real data, and do not log, store or send anything a user types.
 

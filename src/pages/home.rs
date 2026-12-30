@@ -14,12 +14,7 @@ use crate::components::{
 };
 
 /// Sections still to come, in order.
-const PLANNED: [(Symbol, &str, &str); 4] = [
-    (
-        Symbol::Chakra,
-        "Ciphers before computers",
-        "Write in secret by hand, then break the ciphers one by one, up to Enigma.",
-    ),
+const PLANNED: [(Symbol, &str, &str); 3] = [
     (
         Symbol::Temple,
         "Modern cryptography",
@@ -103,6 +98,19 @@ pub fn HomePage() -> impl IntoView {
                                 </h3>
                                 <p>
                                     "What it is, where it came from and how the pieces fit together. Eight lessons, ready to read."
+                                </p>
+                            </div>
+                        </li>
+                        <li class="ready">
+                            <SymbolView symbol=Symbol::Chakra />
+                            <div>
+                                <h3>
+                                    <A href=page("/learn/by-hand/hiding-a-message")>
+                                        "Ciphers before computers"
+                                    </A>
+                                </h3>
+                                <p>
+                                    "Write in secret by hand, then break a message by counting. Seven lessons, ready to read. More ciphers, up to Enigma, come next."
                                 </p>
                             </div>
                         </li>

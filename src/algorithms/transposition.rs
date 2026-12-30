@@ -30,17 +30,17 @@ pub fn rail_of(place: usize, rails: usize) -> usize {
 
 /// Written in a zigzag over `rails` rows, then read row by row.
 pub fn rail_order(len: usize, rails: usize) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..len).collect();
-    order.sort_by_key(|&place| rail_of(place, rails));
-    order
+    (0..rails.max(1))
+        .flat_map(|rail| (0..len).filter(move |&place| rail_of(place, rails) == rail))
+        .collect()
 }
 
 /// The columns under a keyword, in the order they are read. Equal letters go left to right.
 pub fn column_ranks(keyword: &str) -> Vec<usize> {
-    let keyword = letters(keyword);
-    let mut columns: Vec<usize> = (0..keyword.len()).collect();
-    columns.sort_by_key(|&column| keyword[column]);
-    columns
+    let keyword = &letters(keyword);
+    ('A'..='Z')
+        .flat_map(|letter| (0..keyword.len()).filter(move |&column| keyword[column] == letter))
+        .collect()
 }
 
 /// Written in rows under the keyword, then read down the columns.
@@ -63,16 +63,18 @@ pub fn rearrange<T: Clone>(message: &[T], order: &[usize]) -> Vec<T> {
 
 /// Undoes [`rearrange`] with the same order.
 pub fn restore<T: Clone>(moved: &[T], order: &[usize]) -> Vec<T> {
-    let mut placed: Vec<(usize, &T)> = order.iter().copied().zip(moved).collect();
-    placed.sort_by_key(|&(place, _)| place);
-    placed.into_iter().map(|(_, item)| item.clone()).collect()
+    let mut message = moved.to_vec();
+    for (letter, &place) in moved.iter().zip(order) {
+        message[place] = letter.clone();
+    }
+    message
 }
 
 /// A verse by Vedanta Desika, from the Paduka Sahasram, in four rows of eight syllables.
 pub const VERSE: [&str; 32] = [
-    "sthi", "rā", "ga", "sāṃ", "sa", "dhā", "rā", "dhyā", "vi", "ha", "thā", "ka", "tha", "thā",
-    "ma", "thā", "sa", "thpā", "dhu", "ke", "sa", "rā", "sā", "mā", "raṅ", "ga", "rā", "ja", "pa",
-    "dha", "nna", "ya",
+    "sthi", "rā", "ga", "sāṃ", "sa", "dā", "rā", "dhyā", "vi", "ha", "tā", "ka", "ta", "tā", "ma",
+    "tā", "sa", "tpā", "du", "ke", "sa", "rā", "sā", "mā", "raṃ", "ga", "rā", "ja", "pa", "da",
+    "nna", "ya",
 ];
 
 /// The squares a chess knight visits to read the next verse out of [`VERSE`].
@@ -155,13 +157,14 @@ mod tests {
         }
     }
 
-    /// https://www.ibiblio.org/sripedia/ebooks/vdesikan/rps/knight.html
+    /// Both verses in Devanagari: G. S. S. Murthy, "The Knight's Tour Problem and Rudrata's Verse",
+    /// Resonance 25, 2020, figure 7. https://doi.org/10.1007/s12045-020-1026-7
     #[test]
     fn knight_tour_gives_the_second_verse() {
         assert_eq!(
             rearrange(&VERSE, &KNIGHT_TOUR).join(" "),
-            "sthi thā sa ma ya rā ja thpā ga tha rā mā dha ke ga vi \
-             dhu raṅ ha sāṃ sa nna thā dhā sā dhyā thā pa ka rā sa rā"
+            "sthi tā sa ma ya rā ja tpā ga ta rā mā da ke ga vi \
+             du raṃ ha sāṃ sa nna tā dā sā dhyā tā pa ka rā sa rā"
         );
     }
 }

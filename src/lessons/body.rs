@@ -1,6 +1,4 @@
-//! Turns a lesson's Markdown into text and demo blocks.
-
-use pulldown_cmark::{Options, Parser, html};
+//! Splits a lesson into text and demo blocks. `markdown.rs` made the HTML during the build.
 
 use crate::app::BASE;
 
@@ -18,6 +16,15 @@ pub enum Demo {
     CipherWheel,
     SendMessage,
     Hanuman,
+    FirstLetters,
+    Scytale,
+    RailFence,
+    Columns,
+    HorseVerse,
+    Substitution,
+    Polybius,
+    Workbench,
+    Homophones,
 }
 
 #[derive(Debug, PartialEq)]
@@ -26,9 +33,8 @@ pub enum Block {
     Demo(Demo),
 }
 
-/// Splits lesson Markdown at its demo markers and renders the text between them.
+/// Splits lesson HTML at its demo markers.
 ///
-/// Raw HTML passes through, so only use this on lesson files, never on reader input.
 /// The error names the unknown demo.
 pub fn parse_body(source: &str) -> Result<Vec<Block>, String> {
     let mut blocks = Vec::new();
@@ -51,13 +57,8 @@ pub fn parse_body(source: &str) -> Result<Vec<Block>, String> {
 }
 
 fn push_html(blocks: &mut Vec<Block>, text: &mut String) {
-    if !text.trim().is_empty() {
-        let mut rendered = String::new();
-        html::push_html(&mut rendered, Parser::new_ext(text, Options::ENABLE_TABLES));
-        for (id, _) in headings(text) {
-            rendered = rendered.replacen("<h2>", &format!("<h2 id=\"{id}\">"), 1);
-        }
-        blocks.push(Block::Html(with_base(&rendered, BASE)));
+    if !text.is_empty() {
+        blocks.push(Block::Html(with_base(text, BASE)));
     }
     text.clear();
 }
@@ -68,15 +69,10 @@ fn with_base(html: &str, base: &str) -> String {
 }
 
 /// The id and title of each main heading, for links within the page.
-pub fn headings(source: &str) -> Vec<(String, &str)> {
-    source
-        .lines()
-        .filter_map(|line| line.strip_prefix("## "))
-        .map(|title| {
-            let words = title.split(|c: char| !c.is_ascii_alphanumeric());
-            let words: Vec<_> = words.filter(|word| !word.is_empty()).collect();
-            (words.join("-").to_ascii_lowercase(), title)
-        })
+pub fn headings(html: &str) -> Vec<(&str, &str)> {
+    html.split("<h2 id=\"")
+        .skip(1)
+        .filter_map(|rest| rest.split_once("</h2>")?.0.split_once("\">"))
         .collect()
 }
 
@@ -94,6 +90,15 @@ fn demo_named(name: &str) -> Result<Demo, String> {
         "cipher-wheel" => Ok(Demo::CipherWheel),
         "hanuman" => Ok(Demo::Hanuman),
         "send-message" => Ok(Demo::SendMessage),
+        "first-letters" => Ok(Demo::FirstLetters),
+        "scytale" => Ok(Demo::Scytale),
+        "rail-fence" => Ok(Demo::RailFence),
+        "columns" => Ok(Demo::Columns),
+        "horse-verse" => Ok(Demo::HorseVerse),
+        "substitution" => Ok(Demo::Substitution),
+        "polybius" => Ok(Demo::Polybius),
+        "workbench" => Ok(Demo::Workbench),
+        "homophones" => Ok(Demo::Homophones),
         _ => Err(format!("unknown demo: {name}")),
     }
 }
@@ -106,7 +111,7 @@ mod tests {
     #[test]
     fn demo_marker_splits_text() {
         assert_eq!(
-            parse_body("Before\n\n{{demo:shift}}\n\nAfter").unwrap(),
+            parse_body("<p>Before</p>\n{{demo:shift}}\n<p>After</p>").unwrap(),
             vec![
                 Block::Html("<p>Before</p>\n".into()),
                 Block::Demo(Demo::Shift),
@@ -117,26 +122,18 @@ mod tests {
 
     #[test]
     fn headings_can_be_linked_to() {
-        let source = "## Rama’s ring, again\n\nText\n\n{{demo:shift}}\n\n## Sources";
         assert_eq!(
-            headings(source),
-            [
-                ("rama-s-ring-again".into(), "Rama’s ring, again"),
-                ("sources".into(), "Sources")
-            ]
+            headings("<p>A</p>\n<h2 id=\"b-c\">B, c</h2>\n<h2 id=\"d\">D</h2>\n"),
+            [("b-c", "B, c"), ("d", "D")]
         );
         for lesson in SECTIONS.iter().flat_map(|s| s.lessons) {
-            let blocks = format!("{:?}", parse_body(lesson.body).unwrap());
             let headings = headings(lesson.body);
+            assert!(headings.len() > 2, "{}", lesson.slug);
             for (id, title) in &headings {
-                assert_eq!(
-                    blocks.matches(&format!("<h2 id=\\\"{id}\\\">")).count(),
-                    1,
-                    "{}: {title}",
-                    lesson.slug
-                );
+                let same = headings.iter().filter(|other| other.0 == *id);
+                assert_eq!(same.count(), 1, "{}: {id}", lesson.slug);
+                assert!(!title.contains(['<', '&']), "{}: {title}", lesson.slug);
             }
-            assert_eq!(blocks.matches("<h2").count(), headings.len());
         }
     }
 
@@ -146,6 +143,26 @@ mod tests {
             parse_body("{{demo:hanuman}}").unwrap(),
             [Block::Demo(Demo::Hanuman)]
         );
+    }
+
+    #[test]
+    fn every_hand_cipher_demo_has_a_marker() {
+        for (name, demo) in [
+            ("first-letters", Demo::FirstLetters),
+            ("scytale", Demo::Scytale),
+            ("rail-fence", Demo::RailFence),
+            ("columns", Demo::Columns),
+            ("horse-verse", Demo::HorseVerse),
+            ("substitution", Demo::Substitution),
+            ("polybius", Demo::Polybius),
+            ("workbench", Demo::Workbench),
+            ("homophones", Demo::Homophones),
+        ] {
+            assert_eq!(
+                parse_body(&format!("{{{{demo:{name}}}}}")),
+                Ok(vec![Block::Demo(demo)])
+            );
+        }
     }
 
     #[test]
