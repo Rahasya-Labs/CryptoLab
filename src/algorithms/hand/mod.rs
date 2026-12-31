@@ -5,4 +5,4 @@ pub mod affine_cipher;
 pub mod atbash;
 pub mod base;
 pub mod caesar_cipher;
-mod utils;
+pub(crate) mod utils;
