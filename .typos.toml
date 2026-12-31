@@ -1,0 +1,8 @@
+# Cipher examples look like spelling mistakes. Add the exact word here, with its place.
+[default.extend-words]
+fo = "fo"    # a test example, in src/algorithms/encoding.rs
+Hel = "Hel"  # half of HELP, in src/library.rs
+IIT = "IIT"  # Indian Institute of Technology
+
+[default.extend-identifiers]
+TME = "TME"  # MEETME in rows, in src/components/letter_grid.rs
