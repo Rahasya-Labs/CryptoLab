@@ -1,0 +1,122 @@
+//! Every algorithm on the `/algorithms` pages, described once.
+
+use crate::{
+    algorithms::hand::{atbash::Atbash, base::Cipher, caesar_cipher::CaesarCipher},
+    components::badge::Status,
+};
+
+/// What the reader chooses before running a cipher.
+#[derive(Clone, Copy)]
+pub enum Key {
+    None,
+    /// A number of places from 0 to 25.
+    Shift {
+        start: u8,
+    },
+}
+
+pub struct Algorithm {
+    pub slug: &'static str,
+    pub name: &'static str,
+    pub summary: &'static str,
+    pub kind: &'static str,
+    pub key: Key,
+    pub possible_keys: &'static str,
+    pub status: Status,
+    /// How it is broken, in one sentence.
+    pub breaks: &'static str,
+    /// The lesson that teaches it, as `section/slug`.
+    pub lesson: &'static str,
+    /// Title and address.
+    pub sources: &'static [(&'static str, &'static str)],
+    /// Builds the cipher for a key. A cipher without a key ignores it.
+    pub cipher: fn(u8) -> Box<dyn Cipher>,
+}
+
+pub static ALGORITHMS: [Algorithm; 2] = [
+    Algorithm {
+        slug: "caesar",
+        name: "Caesar cipher",
+        summary: "Every letter moves the same number of places along the alphabet.",
+        kind: "Substitution cipher",
+        key: Key::Shift { start: 3 },
+        possible_keys: "25 useful shifts",
+        status: Status::Broken,
+        breaks: "Try all 25 shifts and read which one makes sense.",
+        lesson: "by-hand/replacing-letters",
+        sources: &[
+            (
+                "Suetonius: Life of Julius Caesar, chapter 56",
+                "https://www.gutenberg.org/ebooks/6400",
+            ),
+            (
+                "Wikipedia: Caesar cipher",
+                "https://en.wikipedia.org/wiki/Caesar_cipher",
+            ),
+        ],
+        cipher: |key| Box::new(CaesarCipher { key }),
+    },
+    Algorithm {
+        slug: "atbash",
+        name: "Atbash",
+        summary: "The alphabet is written backwards: A as Z, B as Y, and so on.",
+        kind: "Substitution cipher",
+        key: Key::None,
+        possible_keys: "No key: there is only one alphabet",
+        status: Status::Broken,
+        breaks: "Anyone who knows the method can read every message.",
+        lesson: "by-hand/replacing-letters",
+        sources: &[("Wikipedia: Atbash", "https://en.wikipedia.org/wiki/Atbash")],
+        cipher: |_| Box::new(Atbash {}),
+    },
+];
+
+pub fn find(slug: &str) -> Option<&'static Algorithm> {
+    ALGORITHMS.iter().find(|algorithm| algorithm.slug == slug)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn slugs_are_unique_and_found() {
+        for (place, algorithm) in ALGORITHMS.iter().enumerate() {
+            assert!(ALGORITHMS[..place].iter().all(|a| a.slug != algorithm.slug));
+            assert_ne!(
+                algorithm.slug, "compare",
+                "that address is the compare page"
+            );
+            assert_eq!(find(algorithm.slug).map(|a| a.name), Some(algorithm.name));
+        }
+        assert!(find("rot99").is_none());
+    }
+
+    #[test]
+    fn every_entry_has_a_lesson_and_sources() {
+        for algorithm in &ALGORITHMS {
+            let lesson = format!("content/{}.md", algorithm.lesson);
+            assert!(Path::new(&lesson).exists(), "{lesson}");
+            assert!(!algorithm.sources.is_empty(), "{}", algorithm.slug);
+            for (_, address) in algorithm.sources {
+                assert!(address.starts_with("https://"), "{address}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_cipher_gives_the_message_back() {
+        let message = "Namaste, Duniya! नमस्ते 🙂";
+        for algorithm in &ALGORITHMS {
+            let key = match algorithm.key {
+                Key::Shift { start } => start,
+                Key::None => 0,
+            };
+            let cipher = (algorithm.cipher)(key);
+            let secret = cipher.encrypt(message);
+            assert_ne!(secret, message, "{}", algorithm.slug);
+            assert_eq!(cipher.decrypt(&secret), message, "{}", algorithm.slug);
+        }
+    }
+}
