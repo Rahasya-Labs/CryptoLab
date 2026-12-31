@@ -1,0 +1,8 @@
+# Links inside the site start with a slash, and become file links here. The tests in src/ check those.
+scheme = ["https", "http"]
+max_retries = 3
+timeout = 30
+max_concurrency = 8
+# Some journals refuse every program, and a full site answers 429.
+accept = ["200..=299", "403", "429"]
+exclude = ["^http://localhost", "^https://github\\.com/Rahasya-Labs/CryptoLab/security/"]

@@ -1,0 +1,29 @@
+name: An explanation is wrong or unclear
+description: A mistake in a lesson, a fact, a source or a translation.
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      placeholder: https://rahasya-labs.github.io/CryptoLab/...
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Which words?
+      description: Copy the text here.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link that shows the right answer, if you have one. A standard or a paper is best.

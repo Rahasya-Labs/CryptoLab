@@ -1,0 +1,27 @@
+name: Something is broken
+description: A page, demo or button does not work.
+labels: [bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      placeholder: https://rahasya-labs.github.io/CryptoLab/...
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What did you do, and what happened?
+      description: Never include real passwords, keys or private data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Android

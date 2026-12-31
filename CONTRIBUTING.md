@@ -9,7 +9,9 @@ Open an issue in this repository's issue tracker.
 - **Something is broken:** say what you did, what you expected, what happened, and which browser and device you used.
 - **An explanation is wrong:** quote the text and link to a source, preferably the standard itself (NIST FIPS or RFC).
 
-Never include real passwords, keys or private data in an issue.
+Never include real passwords, keys or private data in an issue. Report a security problem privately: see [SECURITY.md](SECURITY.md).
+
+Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Make a change
 
@@ -25,7 +27,7 @@ Never include real passwords, keys or private data in an issue.
    trunk build
    ```
 
-5. Open a pull request that explains what changed and why. GitHub runs the same checks on it.
+5. Open a pull request that explains what changed and why. GitHub runs the same checks on it, and also looks at spelling, accessibility, libraries and security. If the spelling check stops on a cipher example, add the word to `.typos.toml`.
 
 ## Guidelines
 

@@ -1,0 +1,25 @@
+name: Links
+
+# Once a week, not on pull requests: another site being down should not stop a change.
+on:
+  schedule:
+    - cron: "43 3 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    name: Dead links (lychee)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config .github/lychee.toml --root-dir ${{ github.workspace }} --no-progress './content/**/*.md' ./README.md ./CONTRIBUTING.md ./src/library.rs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

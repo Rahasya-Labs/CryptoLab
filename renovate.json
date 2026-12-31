@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Only updates Trunk in .github/install-trunk.sh, which Dependabot cannot read. Dependabot does the rest.",
+  "enabledManagers": ["custom.regex"],
+  "dependencyDashboard": { "enabled": false },
+  "schedule": ["on the first day of the month"],
+  "minimumReleaseAge": "7 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/install-trunk\\.sh$/"],
+      "matchStrings": ["version=(?<currentValue>v\\S+)\\s+sha256=(?<currentDigest>[a-f0-9]{64})"],
+      "depNameTemplate": "trunk-rs/trunk",
+      "datasourceTemplate": "github-release-attachments"
+    }
+  ]
+}
