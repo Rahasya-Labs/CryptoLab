@@ -277,6 +277,10 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .lesson-list li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding-block: 1.25rem; border-top: 1px solid var(--line); counter-increment: lesson; }
 .lesson-list li::before { content: counter(lesson); grid-row: span 2; color: var(--muted); font-size: 1.5rem; font-weight: 650; line-height: 1.1; }
 .lesson-list p { margin-top: 0.25rem; color: var(--muted); }
+/* A list whose order means nothing has no numbers. */
+.lesson-list.unnumbered { padding-left: 0; }
+.lesson-list.unnumbered li { grid-template-columns: minmax(0, 1fr); }
+.lesson-list.unnumbered li::before { content: none; }
 
 /* ---- Lessons ---- */
 
@@ -503,6 +507,7 @@ button.bit:active { transform: scale(0.92); }
     .lesson-list li > :is(h3, p) { grid-row: 1; margin-top: 0; }
     .lesson-list li { grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; column-gap: 1rem; }
     .lesson-list li::before { grid-row: 1; }
+    .lesson-list.unnumbered li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
     .roadmap li { align-items: center; }
     .roadmap li > div { flex: 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; align-items: baseline; }
     .roadmap li p { margin-top: 0; }
@@ -530,6 +535,8 @@ button.bit:active { transform: scale(0.92); }
     .lesson-list li { grid-template-columns: 2rem minmax(0, 1fr); }
     .lesson-text table { font-size: 1rem; }
     .lesson-text th, .lesson-text td { padding-right: 0.625rem; }
+    .facts { font-size: 1rem; }
+    .facts th, .facts td { padding-right: 0.625rem; }
     .step-player { gap: 0.25rem; }
     .step-player .button { padding-inline: 0.75rem; }
     .step-speed { margin-left: auto; }
@@ -542,6 +549,12 @@ button.bit:active { transform: scale(0.92); }
     .specimen-live .bits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .lesson-nav { grid-template-columns: 1fr; }
     .lesson-nav .next { grid-column: 1; }
+}
+/* Three links do not fit beside the name on a small phone, so they take a row of their own. */
+@media (max-width: 30rem) {
+    .site-header .container { flex-wrap: wrap; }
+    .site-header .wordmark { margin-right: auto; }
+    .site-header nav { order: 1; width: 100%; min-height: 2.75rem; margin-left: 0; }
 }
 
 /* ---- Shadow puppet ---- */

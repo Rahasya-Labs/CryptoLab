@@ -13,9 +13,9 @@ pub fn AlgorithmsPage() -> impl IntoView {
         .map(|algorithm| {
             view! {
                 <li>
-                    <h2>
+                    <h3>
                         <A href=page(&format!("/algorithms/{}", algorithm.slug))>{algorithm.name}</A>
-                    </h2>
+                    </h3>
                     <p>
                         <Badge status=algorithm.status />
                         " "
@@ -31,7 +31,8 @@ pub fn AlgorithmsPage() -> impl IntoView {
         <article class="container page">
             <h1>"Algorithms"</h1>
             <p>"Pick one and try it with your own words."</p>
-            <ol class="lesson-list">{algorithms}</ol>
+            <h2>"Ciphers"</h2>
+            <ul class="lesson-list unnumbered">{algorithms}</ul>
             <p>
                 <A href=page("/algorithms/compare")>"Compare them side by side"</A>
             </p>

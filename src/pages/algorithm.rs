@@ -80,8 +80,8 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
                 <TextField id="message" label="Message" value=message />
                 {controls}
                 <ResultField id="result" label="Result" inputs="message" value=result />
-                <p class="demo-label">"Top: your letter. Bottom: how it is written."</p>
                 <LetterPairs written />
+                <p class="demo-note">"Top: your letter. Bottom: how it is written."</p>
                 <p class="demo-note">{note}</p>
             </Panel>
             <FactsTable algorithms=std::slice::from_ref(algorithm) />

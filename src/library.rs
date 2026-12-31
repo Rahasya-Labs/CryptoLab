@@ -145,4 +145,16 @@ mod tests {
         assert_eq!(caesar.run(3, "Phhw ph", true), "Meet me");
         assert_eq!(caesar.run(3, "", false), "");
     }
+
+    /// Pages has no fallback, so each address needs its own file.
+    #[test]
+    fn every_algorithm_is_published() {
+        let script = include_str!("../.github/build-pages.sh");
+        let words: Vec<&str> = script.split([' ', '(', ')', '\n']).collect();
+        for name in ALGORITHMS.iter().map(|a| a.slug).chain(["compare"]) {
+            let address = format!("algorithms/{name}");
+            assert!(words.contains(&address.as_str()), "{address}");
+        }
+        assert!(words.contains(&"algorithms"));
+    }
 }
