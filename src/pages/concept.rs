@@ -7,14 +7,19 @@ use leptos_router::hooks::use_params_map;
 use crate::{
     components::demos::DemoView,
     lessons::body::{Block, parse_body},
-    library::{Concept, find_concept},
+    library::{CONCEPTS, Concept, find_concept},
     pages::not_found::NotFoundPage,
 };
 
 #[component]
 pub fn ConceptPage() -> impl IntoView {
     let params = use_params_map();
-    move || match find_concept(params.read().get_str("concept").unwrap_or_default()) {
+    // `/maths` has no name in it, and shows the first topic.
+    move || match params
+        .read()
+        .get_str("concept")
+        .map_or(Some(&CONCEPTS[0]), find_concept)
+    {
         Some(concept) => view! { <ConceptView concept /> }.into_any(),
         None => view! { <NotFoundPage /> }.into_any(),
     }

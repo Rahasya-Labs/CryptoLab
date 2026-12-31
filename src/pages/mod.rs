@@ -7,4 +7,5 @@ pub mod design;
 pub mod home;
 pub mod learn;
 pub mod lesson;
+pub mod maths;
 pub mod not_found;

@@ -11,7 +11,7 @@ SITE_BASE=$base trunk build --release --public-url "$base/"
 sed -i "s#href=\"/\(fonts\|apple-touch-icon\)#href=\"$base/\1#g" dist/index.html
 
 # Pages has no fallback for unknown paths, so give every known page its own file.
-pages=(aes design learn algorithms algorithms/compare algorithms/caesar algorithms/atbash algorithms/affine)
+pages=(aes design learn algorithms algorithms/compare algorithms/caesar algorithms/atbash algorithms/affine maths)
 for lesson in content/*/*.md; do
     [[ $lesson == content/maths/* ]] && continue
     lesson=${lesson#content/}
@@ -19,7 +19,7 @@ for lesson in content/*/*.md; do
 done
 for concept in content/maths/*.md; do
     concept=${concept#content/}
-    pages+=("algorithms/${concept%.md}")
+    pages+=("${concept%.md}")
 done
 for page in "${pages[@]}"; do
     mkdir -p "dist/$(dirname "$page")"

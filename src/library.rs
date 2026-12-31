@@ -204,10 +204,11 @@ pub static ALGORITHMS: [Algorithm; 3] = [
 ];
 
 /// What the address of an algorithm page shows: a slug, or `compare`.
-/// `/algorithms` on its own shows the first algorithm.
+/// `/algorithms` and `/maths` on their own show their first page.
 pub fn shown(path: &str) -> &str {
     match path.trim_end_matches('/').rsplit('/').next() {
         Some("algorithms") | None => ALGORITHMS[0].slug,
+        Some("maths") => CONCEPTS[0].slug,
         Some(name) => name,
     }
 }
@@ -238,7 +239,10 @@ pub fn find(slug: &str) -> Option<&'static Algorithm> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::lessons::body::{Block, parse_body};
+    use crate::lessons::{
+        SECTIONS,
+        body::{Block, parse_body},
+    };
     use std::path::Path;
 
     #[test]
@@ -364,9 +368,21 @@ mod tests {
                 assert!(find_concept(slug).is_some(), "{slug}");
             }
         }
-        assert_eq!(
-            shown("/algorithms/maths/modular-inverse"),
-            "modular-inverse"
-        );
+        assert_eq!(shown("/CryptoLab/maths/modular-inverse"), "modular-inverse");
+    }
+
+    #[test]
+    fn links_to_mathematics_lead_to_a_page() {
+        assert_eq!(shown("/maths"), "modular-arithmetic");
+        let lessons = SECTIONS.iter().flat_map(|s| s.lessons).map(|l| l.body);
+        let mut links = 0;
+        for body in CONCEPTS.iter().map(|c| c.body).chain(lessons) {
+            for target in body.split("href=\"/maths/").skip(1) {
+                let slug = target.split('"').next().unwrap();
+                assert!(find_concept(slug).is_some(), "{slug}");
+                links += 1;
+            }
+        }
+        assert!(links >= 3, "the lessons and pages point to the mathematics");
     }
 }

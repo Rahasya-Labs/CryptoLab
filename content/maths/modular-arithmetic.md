@@ -8,11 +8,11 @@ Give each letter a number: A is 0, B is 1, and so on to Z, which is 25. After 25
 
 ## Jumping round the alphabet
 
-The affine cipher multiplies a letter's number by a key called **a**. Start at A and jump **a** places at a time. Which letters do you reach?
+The [affine cipher](/algorithms/affine) multiplies a letter's number by a key called **a**. Start at A and jump **a** places at a time. Which letters do you reach?
 
 {{demo:clock}}
 
-Try 5, then 13. With 5 you reach every letter. With 13 you only ever reach A and N, so many different letters would be written the same way, and nobody could tell them apart again. The [next page](/algorithms/maths/greatest-common-divisor) shows how to know which numbers work.
+Try 5, then 13. With 5 you reach every letter. With 13 you only ever reach A and N, so many different letters would be written the same way, and nobody could tell them apart again. The [next page](/maths/greatest-common-divisor) shows how to know which numbers work.
 
 ## Check yourself
 

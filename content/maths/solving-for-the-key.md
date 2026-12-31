@@ -1,4 +1,4 @@
-Eve has an affine message and no key. She guesses what just two letters stand for. Is that enough?
+Eve has an [affine](/algorithms/affine) message and no key. She guesses what just two letters stand for. Is that enough?
 
 ## Two guesses
 
@@ -10,7 +10,7 @@ Each guess is one equation. If E, number 4, is written as C, number 2, then 2 = 
 
 ## Solving instead of searching
 
-Subtract one equation from the other and **b** disappears. For E written as C and T written as Z, what is left is 3 = **a** × 11. Multiply by the [inverse](/algorithms/maths/modular-inverse) of 11, which is 19, and **a** = 5. Then **b** = 8.
+Subtract one equation from the other and **b** disappears. For E written as C and T written as Z, what is left is 3 = **a** × 11. Multiply by the [inverse](/maths/modular-inverse) of 11, which is 19, and **a** = 5. Then **b** = 8.
 
 If the difference between the two plain letters has no inverse, more than one key fits. Eve then needs a third letter, or tries the few that are left.
 

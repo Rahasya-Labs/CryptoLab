@@ -4,7 +4,7 @@ Encrypting multiplies by 5. Decrypting has to undo that, but there are no fracti
 
 The **modular inverse** of **a** is a number that, multiplied by **a**, leaves 1 mod 26. The inverse of 5 is 21, because 5 × 21 = 105, and 105 is one more than four turns of 26. So multiplying by 21 undoes multiplying by 5.
 
-An inverse exists only when **a** and 26 are [coprime](/algorithms/maths/greatest-common-divisor).
+An inverse exists only when **a** and 26 are [coprime](/maths/greatest-common-divisor).
 
 ## The extended Euclidean algorithm
 

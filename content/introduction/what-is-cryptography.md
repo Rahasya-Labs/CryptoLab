@@ -21,6 +21,8 @@ That demo uses AES, a modern cipher that you will meet later. The idea of a key 
 
 {{demo:shift}}
 
+A letter shifted past Z starts again at A. That way of counting is called [modular arithmetic](/maths/modular-arithmetic).
+
 Change the key and the ciphertext changes, although the method stays the same. That is the job of a key: many people can use one method, and each pair keeps its own secret.
 
 ## A story to remember it by

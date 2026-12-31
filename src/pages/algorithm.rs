@@ -72,7 +72,7 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
         .map(|concept| {
             view! {
                 <li>
-                    <A href=page(&format!("/algorithms/maths/{}", concept.slug))>{concept.name}</A>
+                    <A href=page(&format!("/maths/{}", concept.slug))>{concept.name}</A>
                 </li>
             }
         })
