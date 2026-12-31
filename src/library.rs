@@ -47,12 +47,53 @@ pub struct Algorithm {
     pub status: Status,
     /// How it is broken, in one sentence.
     pub breaks: &'static str,
+    /// The concept pages it rests on, by slug.
+    pub maths: &'static [&'static str],
     /// The lesson that teaches it, as `section/slug`.
     pub lesson: &'static str,
     /// Title and address.
     pub sources: &'static [(&'static str, &'static str)],
     /// Builds the cipher from one number for each of [`Algorithm::keys`].
     pub cipher: fn(&[u8]) -> Box<dyn Cipher>,
+}
+
+/// One idea from mathematics, with a page of its own.
+pub struct Concept {
+    pub slug: &'static str,
+    pub name: &'static str,
+    /// HTML with demo markers, made by `build.rs` from `content/maths/<slug>.md`.
+    pub body: &'static str,
+}
+
+macro_rules! concept {
+    ($slug:literal, $name:literal) => {
+        Concept {
+            slug: $slug,
+            name: $name,
+            body: include_str!(concat!(env!("OUT_DIR"), "/maths/", $slug, ".html")),
+        }
+    };
+}
+
+/// In reading order.
+pub static CONCEPTS: [Concept; 4] = [
+    concept!("modular-arithmetic", "Modular arithmetic"),
+    concept!("greatest-common-divisor", "Greatest common divisor"),
+    concept!("modular-inverse", "Modular inverse"),
+    concept!("solving-for-the-key", "Solving for the key"),
+];
+
+pub fn find_concept(slug: &str) -> Option<&'static Concept> {
+    CONCEPTS.iter().find(|concept| concept.slug == slug)
+}
+
+/// The concept pages whose names hold `query`.
+pub fn concepts(query: &str) -> Vec<&'static Concept> {
+    let query = query.trim().to_lowercase();
+    CONCEPTS
+        .iter()
+        .filter(|concept| concept.name.to_lowercase().contains(&query))
+        .collect()
 }
 
 pub const ALPHABET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -88,6 +129,7 @@ pub static ALGORITHMS: [Algorithm; 3] = [
         possible_keys: "25 useful shifts",
         status: Status::Broken,
         breaks: "Try all 25 shifts and read which one makes sense.",
+        maths: &["modular-arithmetic"],
         lesson: "by-hand/replacing-letters",
         sources: &[
             (
@@ -111,6 +153,7 @@ pub static ALGORITHMS: [Algorithm; 3] = [
         possible_keys: "No key: there is only one alphabet",
         status: Status::Broken,
         breaks: "Anyone who knows the method can read every message.",
+        maths: &["modular-arithmetic"],
         lesson: "by-hand/replacing-letters",
         sources: &[("Wikipedia: Atbash", "https://en.wikipedia.org/wiki/Atbash")],
         cipher: |_| Box::new(Atbash {}),
@@ -139,6 +182,12 @@ pub static ALGORITHMS: [Algorithm; 3] = [
         possible_keys: "312 keys: 12 choices for a, 26 for b",
         status: Status::Broken,
         breaks: "Two letters guessed correctly are enough to work out both numbers.",
+        maths: &[
+            "modular-arithmetic",
+            "greatest-common-divisor",
+            "modular-inverse",
+            "solving-for-the-key",
+        ],
         lesson: "by-hand/replacing-letters",
         sources: &[(
             "Wikipedia: Affine cipher",
@@ -189,6 +238,7 @@ pub fn find(slug: &str) -> Option<&'static Algorithm> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::lessons::body::{Block, parse_body};
     use std::path::Path;
 
     #[test]
@@ -288,5 +338,35 @@ mod tests {
             }
         }
         assert_eq!(a.values.all().len() * b.values.all().len(), 312);
+    }
+
+    #[test]
+    fn every_concept_page_is_complete_and_published() {
+        let script = include_str!("../.github/build-pages.sh");
+        for (place, concept) in CONCEPTS.iter().enumerate() {
+            assert!(CONCEPTS[..place].iter().all(|c| c.slug != concept.slug));
+            assert!(
+                find(concept.slug).is_none(),
+                "an algorithm has the same name"
+            );
+            let blocks = parse_body(concept.body).expect(concept.slug);
+            assert!(blocks.iter().any(|b| matches!(b, Block::Demo(_))));
+            for part in ["Check yourself", "Sources"] {
+                assert!(concept.body.contains(part), "{}: {part}", concept.slug);
+            }
+            assert!(
+                script.contains("content/maths/"),
+                "publish the concept pages"
+            );
+        }
+        for algorithm in &ALGORITHMS {
+            for slug in algorithm.maths {
+                assert!(find_concept(slug).is_some(), "{slug}");
+            }
+        }
+        assert_eq!(
+            shown("/algorithms/maths/modular-inverse"),
+            "modular-inverse"
+        );
     }
 }

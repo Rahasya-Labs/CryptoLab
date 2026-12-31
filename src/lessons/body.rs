@@ -4,6 +4,10 @@ use crate::app::BASE;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Demo {
+    Clock,
+    Squares,
+    Ladder,
+    TwoLetters,
     Shift,
     Encoding,
     TimelineEarly,
@@ -79,6 +83,10 @@ pub fn headings(html: &str) -> Vec<(&str, &str)> {
 fn demo_named(name: &str) -> Result<Demo, String> {
     match name {
         "shift" => Ok(Demo::Shift),
+        "clock" => Ok(Demo::Clock),
+        "squares" => Ok(Demo::Squares),
+        "ladder" => Ok(Demo::Ladder),
+        "two-letters" => Ok(Demo::TwoLetters),
         "encoding" => Ok(Demo::Encoding),
         "timeline-early" => Ok(Demo::TimelineEarly),
         "timeline-modern" => Ok(Demo::TimelineModern),

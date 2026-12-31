@@ -10,8 +10,8 @@ use crate::{
     motion::Motion,
     pages::{
         aes::AesPage, algorithm::AlgorithmPage, algorithms::AlgorithmsPage, compare::ComparePage,
-        design::DesignPage, home::HomePage, learn::LearnPage, lesson::LessonPage,
-        not_found::NotFoundPage,
+        concept::ConceptPage, design::DesignPage, home::HomePage, learn::LearnPage,
+        lesson::LessonPage, not_found::NotFoundPage,
     },
     theme::Theme,
 };
@@ -50,6 +50,7 @@ pub fn App() -> impl IntoView {
                     <ParentRoute path=path!("/algorithms") view=AlgorithmsPage>
                         <Route path=path!("") view=AlgorithmPage />
                         <Route path=path!("compare") view=ComparePage />
+                        <Route path=path!("maths/:concept") view=ConceptPage />
                         <Route path=path!(":name") view=AlgorithmPage />
                     </ParentRoute>
                     <Route path=path!("/aes") view=AesPage />

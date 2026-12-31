@@ -764,6 +764,10 @@ fn Motion() -> impl IntoView {
 #[component]
 fn Demos() -> impl IntoView {
     let demos = [
+        ("clock", Demo::Clock),
+        ("squares", Demo::Squares),
+        ("ladder", Demo::Ladder),
+        ("two-letters", Demo::TwoLetters),
         ("send-message", Demo::SendMessage),
         ("cipher-wheel", Demo::CipherWheel),
         ("hanuman", Demo::Hanuman),

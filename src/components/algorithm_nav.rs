@@ -10,7 +10,7 @@ use crate::{
         badge::Status,
         icon::{Icon, IconView},
     },
-    library::families,
+    library::{concepts, families},
 };
 
 const ID: &str = "algorithm-list";
@@ -33,10 +33,33 @@ pub fn AlgorithmNav(#[prop(into)] shown: Signal<String>) -> impl IntoView {
     let current = move |slug: &'static str| move || (shown.get() == slug).then_some("page");
     let list = move || {
         let found = families(&query.read());
-        if found.is_empty() {
+        let maths = concepts(&query.read());
+        if found.is_empty() && maths.is_empty() {
             return view! { <p class="nav-none">"Nothing by that name."</p> }.into_any();
         }
-        found
+        let maths = (!maths.is_empty()).then(|| {
+            let links = maths
+                .into_iter()
+                .map(|concept| {
+                    view! {
+                        <li>
+                            <a
+                                href=page(&format!("/algorithms/maths/{}", concept.slug))
+                                aria-current=current(concept.slug)
+                                on:click=move |_| close()
+                            >
+                                <span>{concept.name}</span>
+                            </a>
+                        </li>
+                    }
+                })
+                .collect_view();
+            view! {
+                <p>"Mathematics"</p>
+                <ul>{links}</ul>
+            }
+        });
+        let ciphers = found
             .into_iter()
             .map(|(family, algorithms)| {
                 let links = algorithms
@@ -68,8 +91,12 @@ pub fn AlgorithmNav(#[prop(into)] shown: Signal<String>) -> impl IntoView {
                     <ul>{links}</ul>
                 }
             })
-            .collect_view()
-            .into_any()
+            .collect_view();
+        view! {
+            {ciphers}
+            {maths}
+        }
+        .into_any()
     };
     view! {
         <button type="button" class="button algorithm-open" popovertarget=ID>

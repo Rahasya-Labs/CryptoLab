@@ -14,7 +14,7 @@ use crate::{
         letter_pairs::LetterPairs,
         panel::{Panel, ResultField, TextField},
     },
-    library::{ALGORITHMS, ALPHABET, Algorithm, find},
+    library::{ALGORITHMS, ALPHABET, Algorithm, find, find_concept},
     pages::not_found::NotFoundPage,
 };
 
@@ -65,6 +65,18 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
     let note = controls
         .is_none()
         .then_some("Run the result through again and your message comes back.");
+    let maths = algorithm
+        .maths
+        .iter()
+        .filter_map(|slug| find_concept(slug))
+        .map(|concept| {
+            view! {
+                <li>
+                    <A href=page(&format!("/algorithms/maths/{}", concept.slug))>{concept.name}</A>
+                </li>
+            }
+        })
+        .collect_view();
     let sources = algorithm
         .sources
         .iter()
@@ -101,6 +113,8 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
             <p>
                 <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson on replacing letters"</A>
             </p>
+            <h2>"The mathematics"</h2>
+            <ul>{maths}</ul>
             <h2>"Sources"</h2>
             <ul>{sources}</ul>
             </div>
