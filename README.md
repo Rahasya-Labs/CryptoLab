@@ -40,7 +40,7 @@ cargo test
 trunk build --release
 ```
 
-The release build is written to `dist/`. When hosting it, serve `index.html` for unknown paths so that links such as `/aes` open directly.
+The release build is written to `dist/`. When hosting it, serve `index.html` for unknown paths so that links such as `/algorithms/caesar` open directly.
 
 Every change to `main` is published to GitHub Pages by `.github/build-pages.sh`, which builds the site for a folder instead of the root.
 

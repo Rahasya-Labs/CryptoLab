@@ -9,7 +9,7 @@ use crate::{
     components::{kolam::KolamField, site_footer::SiteFooter, site_header::SiteHeader},
     motion::Motion,
     pages::{
-        aes::AesPage, algorithm::AlgorithmPage, algorithms::AlgorithmsPage, compare::ComparePage,
+        algorithm::AlgorithmPage, algorithms::AlgorithmsPage, compare::ComparePage,
         concept::ConceptPage, design::DesignPage, home::HomePage, learn::LearnPage,
         lesson::LessonPage, maths::MathsPage, not_found::NotFoundPage,
     },
@@ -56,7 +56,6 @@ pub fn App() -> impl IntoView {
                         <Route path=path!("") view=ConceptPage />
                         <Route path=path!(":concept") view=ConceptPage />
                     </ParentRoute>
-                    <Route path=path!("/aes") view=AesPage />
                     <Route path=path!("/design") view=DesignPage />
                 </Routes>
             </main>

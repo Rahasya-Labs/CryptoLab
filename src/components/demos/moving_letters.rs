@@ -9,7 +9,7 @@ use crate::{
     components::{
         badge::{Badge, Status},
         letter_grid::{Layout, LetterGrid},
-        panel::{Panel, RangeField, ResultField, TextField},
+        panel::{Panel, RangeField, ResultField, TextField, WordField},
         step_player::StepPlayer,
     },
 };
@@ -24,7 +24,7 @@ fn scytale_layout(len: usize, around: usize) -> Layout {
     Layout::new(places, &scytale_order(len, around), |place| place.1)
 }
 
-fn rail_layout(len: usize, rails: usize) -> Layout {
+pub fn rail_layout(len: usize, rails: usize) -> Layout {
     let places = (0..len)
         .map(|place| (rail_of(place, rails), place))
         .collect();
@@ -32,7 +32,7 @@ fn rail_layout(len: usize, rails: usize) -> Layout {
 }
 
 /// Without a keyword, the letters are written and read in plain rows.
-fn column_layout(len: usize, keyword: &str) -> Layout {
+pub fn column_layout(len: usize, keyword: &str) -> Layout {
     let columns = column_ranks(keyword).len();
     let row = if columns == 0 { 12 } else { columns };
     let places = (0..len).map(|place| (place / row, place % row)).collect();
@@ -215,18 +215,7 @@ pub fn ColumnsDemo() -> impl IntoView {
                 "Write in rows as wide as the keyword. Read the columns in the alphabetical order of its letters."
             </p>
             <TextField id="columns-message" label="Message" value=message />
-            <div class="block-field">
-                <label for="columns-key">"Keyword, up to 12 letters"</label>
-                <input
-                    id="columns-key"
-                    type="text"
-                    maxlength="12"
-                    autocomplete="off"
-                    spellcheck="false"
-                    prop:value=keyword
-                    on:input:target=move |ev| keyword.set(ev.target().value())
-                />
-            </div>
+            <WordField id="columns-key" label="Keyword, up to 12 letters" value=keyword />
             <p class="demo-note" aria-live="polite">
                 {order}
             </p>

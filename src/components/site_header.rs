@@ -23,7 +23,6 @@ pub fn SiteHeader() -> impl IntoView {
                     <A href=page("/learn")>"Learn"</A>
                     <A href=page("/algorithms")>"Algorithms"</A>
                     <A href=page("/maths")>"Maths"</A>
-                    <A href=page("/aes")>"AES"</A>
                 </nav>
                 <MotionToggle />
                 <ThemeToggle />

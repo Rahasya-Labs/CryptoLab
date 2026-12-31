@@ -7,7 +7,7 @@ use crate::{
     components::{
         callout::Callout,
         facts_table::FactsTable,
-        key_fields::KeyFields,
+        key_fields::{KeyFields, key_numbers, key_parts},
         panel::{Panel, ResultField, TextField},
     },
     library::ALGORITHMS,
@@ -21,18 +21,14 @@ pub fn ComparePage() -> impl IntoView {
     let results = ALGORITHMS
         .iter()
         .map(|algorithm| {
-            let key: Vec<RwSignal<u8>> = algorithm
-                .starting_key()
-                .into_iter()
-                .map(RwSignal::new)
-                .collect();
-            let numbers = key.clone();
-            let result = Signal::derive(move || {
-                let numbers: Vec<u8> = numbers.iter().map(|number| number.get()).collect();
-                algorithm.run(&numbers, &message.read(), false)
-            });
+            let parts = key_parts(algorithm);
+            let numbers = key_numbers(parts.clone());
+            let result =
+                Signal::derive(move || algorithm.run(&numbers.read(), &message.read(), false));
+            let problem = move || algorithm.problem(&numbers.read(), &message.read(), false);
             view! {
-                <KeyFields algorithm key named=true />
+                <KeyFields algorithm parts named=true />
+                <p class="key-problem" aria-live="polite">{problem}</p>
                 <ResultField
                     id=algorithm.slug
                     label=algorithm.name
@@ -48,7 +44,7 @@ pub fn ComparePage() -> impl IntoView {
         <article class="lesson">
             <h1>"Compare algorithms"</h1>
             <p>"Type one message and see what each cipher makes of it."</p>
-            // Stacked, because the facts table gains a column with every cipher.
+            // Stacked, because the facts table is wide.
             <Callout>"This is teaching code. Never use it for real secrets."</Callout>
             <Panel id="compare" title="Try it">
                 <TextField id="message" label="Message" value=message />
