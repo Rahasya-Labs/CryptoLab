@@ -31,7 +31,7 @@ pub fn TextField(id: &'static str, label: &'static str, value: RwSignal<String>)
 #[component]
 pub fn RangeField(
     id: &'static str,
-    label: &'static str,
+    #[prop(into)] label: String,
     #[prop(optional)] min: u8,
     max: u8,
     value: RwSignal<u8>,
@@ -50,6 +50,39 @@ pub fn RangeField(
                 }
             }
         />
+    }
+}
+
+/// A list to pick one number from, for when only some numbers will do.
+#[component]
+pub fn ChoiceField(
+    id: &'static str,
+    #[prop(into)] label: String,
+    choices: &'static [u8],
+    value: RwSignal<u8>,
+) -> impl IntoView {
+    let options = choices
+        .iter()
+        .map(|&choice| {
+            view! {
+                <option value=choice.to_string() selected=move || value.get() == choice>
+                    {choice}
+                </option>
+            }
+        })
+        .collect_view();
+    view! {
+        <label for=id>{label}</label>
+        <select
+            id=id
+            on:change:target=move |ev| {
+                if let Ok(new) = ev.target().value().parse() {
+                    value.set(new);
+                }
+            }
+        >
+            {options}
+        </select>
     }
 }
 

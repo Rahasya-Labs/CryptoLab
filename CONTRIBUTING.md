@@ -31,6 +31,8 @@ Never include real passwords, keys or private data in an issue.
 
 **Algorithms.** Follow the published standard and name the section you used. Test against published test vectors. Keep algorithm code in `src/algorithms/`, separate from the interface.
 
+**The algorithm pages.** `/algorithms` shows the ciphers in `src/algorithms/hand/`, which the owner writes by hand. To put one on the site, add an entry to `src/library.rs` and its address to `.github/build-pages.sh`.
+
 **Design.** The `/design` page shows every colour, component and movement, working. Build from it, and add anything new there first.
 
 - The look is Indian and Hindu: haldi and kumkum colours, kolam, temple borders, diyas. Where that does not fit, keep it plainly scientific. Please do not bring in the look of other cultures or religions.

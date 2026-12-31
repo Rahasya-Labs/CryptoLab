@@ -10,6 +10,7 @@ use crate::{
         transposition::scytale_order,
     },
     components::{
+        algorithm_nav::AlgorithmNav,
         alphabet_strip::AlphabetStrip,
         badge::{Badge, Status},
         bit_row::BitRow,
@@ -17,12 +18,16 @@ use crate::{
         cipher_wheel::CipherWheel,
         decipher::Decipher,
         demos::DemoView,
+        facts_table::FactsTable,
         fingerprint::Fingerprint,
         icon::{GlyphView, Icon, IconView, PADLOCK, SPEECH},
+        key_fields::KeyFields,
         letter_bars::{LetterBars, ranked},
         letter_grid::{Layout, LetterGrid},
+        letter_pairs::LetterPairs,
         logo::Logo,
         motion_toggle::MotionToggle,
+        panel::ChoiceField,
         panel::{BlockField, Panel, RangeField, ResultField, TextField},
         puppet::Puppet,
         quiz::{Choice, Quiz},
@@ -35,6 +40,7 @@ use crate::{
         theme_toggle::ThemeToggle,
     },
     lessons::body::Demo,
+    library::ALGORITHMS,
 };
 
 /// Address and title of each part of the page, in order.
@@ -363,6 +369,7 @@ fn Shapes() -> impl IntoView {
 fn Controls() -> impl IntoView {
     let message = RwSignal::new("Namaste".to_string());
     let amount = RwSignal::new(3_u8);
+    let choice = RwSignal::new(3_u8);
     let block = RwSignal::new("16 letters fit".to_string());
     view! {
         <Part id="controls">
@@ -409,7 +416,7 @@ fn Controls() -> impl IntoView {
             </Specimen>
             <Specimen
                 name="Panel and fields"
-                source="panel::{Panel, TextField, RangeField, BlockField, ResultField}"
+                source="panel::{Panel, TextField, RangeField, ChoiceField, BlockField, ResultField}"
                 when="The frame for anything the reader can try. Results update while they type."
                 code="<Panel id=\"example\" title=\"Try it: repeat a message\">\n    <TextField id=\"example-text\" label=\"Message\" value=message />\n    <RangeField id=\"example-times\" label=\"Times\" max=5 value=amount />\n    <ResultField\n        id=\"example-result\"\n        label=\"Result\"\n        inputs=\"example-text example-times\"\n        value=Signal::derive(move || message.read().repeat(amount.get().into()))\n    />\n</Panel>"
             >
@@ -417,11 +424,42 @@ fn Controls() -> impl IntoView {
                     <BlockField id="example-block" label="One AES block" value=block />
                     <TextField id="example-text" label="Message" value=message />
                     <RangeField id="example-times" label="Times" max=5 value=amount />
+                    <ChoiceField id="example-choice" label="Only some numbers" choices=&[1, 3, 5] value=choice />
                     <ResultField
                         id="example-result"
                         label="Result"
                         inputs="example-text example-times"
                         value=Signal::derive(move || message.read().repeat(amount.get().into()))
+                    />
+                </Panel>
+            </Specimen>
+            <Specimen
+                name="Letter pairs"
+                source="letter_pairs::LetterPairs"
+                when="Shows what each letter is written as, for any cipher that swaps letters."
+                code="<LetterPairs written=Signal::stored(\"ZYXWVUTSRQPONMLKJIHGFEDCBA\".to_string()) />"
+            >
+                <LetterPairs written=Signal::stored("ZYXWVUTSRQPONMLKJIHGFEDCBA".to_string()) />
+            </Specimen>
+            <Specimen
+                name="Facts table"
+                source="facts_table::FactsTable"
+                when="The facts about one algorithm, or several of the same kind side by side."
+                code="<FactsTable algorithms=&ALGORITHMS />"
+            >
+                <FactsTable algorithms=&ALGORITHMS />
+            </Specimen>
+            <Specimen
+                name="Key fields"
+                source="key_fields::KeyFields"
+                when="The numbers an algorithm needs, from its entry in the list."
+                code="<KeyFields algorithm key />"
+            >
+                <Panel id="example-key" title="Try it: choose a key">
+                    <KeyFields
+                        algorithm=&ALGORITHMS[2]
+                        key=vec![RwSignal::new(5), RwSignal::new(8)]
+                        named=true
                     />
                 </Panel>
             </Specimen>
@@ -440,6 +478,27 @@ fn Controls() -> impl IntoView {
 fn Content() -> impl IntoView {
     view! {
         <Part id="content">
+            <Specimen
+                name="Algorithm list"
+                source="algorithm_nav::AlgorithmNav"
+                when="The sidebar of the algorithm pages. On a narrow screen a button opens it over the page."
+                code="<AlgorithmNav shown=Signal::stored(\"caesar\".to_string()) />"
+            >
+                <AlgorithmNav shown=Signal::stored("caesar".to_string()) />
+            </Specimen>
+            <Specimen
+                name="Bench"
+                source=".bench, .bench-notes"
+                when="Something to try, with notes beside it on a wide screen. On a phone the notes come after."
+                code="<div class=\"bench\">\n    <Panel id=\"try\" title=\"Try it\">...</Panel>\n    <div class=\"bench-notes\">...</div>\n</div>"
+            >
+                <div class="bench">
+                    <p>"The thing to try."</p>
+                    <div class="bench-notes">
+                        <p>"What to know about it."</p>
+                    </div>
+                </div>
+            </Specimen>
             <Specimen
                 name="Callout"
                 source="callout::Callout"

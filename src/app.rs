@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_meta::{Title, provide_meta_context};
 use leptos_router::{
-    components::{Route, Router, Routes},
+    components::{ParentRoute, Route, Router, Routes},
     path,
 };
 
@@ -9,7 +9,8 @@ use crate::{
     components::{kolam::KolamField, site_footer::SiteFooter, site_header::SiteHeader},
     motion::Motion,
     pages::{
-        aes::AesPage, design::DesignPage, home::HomePage, learn::LearnPage, lesson::LessonPage,
+        aes::AesPage, algorithm::AlgorithmPage, algorithms::AlgorithmsPage, compare::ComparePage,
+        design::DesignPage, home::HomePage, learn::LearnPage, lesson::LessonPage,
         not_found::NotFoundPage,
     },
     theme::Theme,
@@ -46,6 +47,11 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("/") view=HomePage />
                     <Route path=path!("/learn") view=LearnPage />
                     <Route path=path!("/learn/:section/:lesson") view=LessonPage />
+                    <ParentRoute path=path!("/algorithms") view=AlgorithmsPage>
+                        <Route path=path!("") view=AlgorithmPage />
+                        <Route path=path!("compare") view=ComparePage />
+                        <Route path=path!(":name") view=AlgorithmPage />
+                    </ParentRoute>
                     <Route path=path!("/aes") view=AesPage />
                     <Route path=path!("/design") view=DesignPage />
                 </Routes>

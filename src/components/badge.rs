@@ -34,7 +34,7 @@ impl Status {
         ),
     ];
 
-    fn label(self) -> &'static str {
+    pub fn label(self) -> &'static str {
         match self {
             Self::Historical => "Historical",
             Self::Broken => "Broken",

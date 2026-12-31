@@ -53,7 +53,8 @@ Every change to `main` is published to GitHub Pages by `.github/build-pages.sh`,
 | `src/components/` | Shared interface parts |
 | `content/` | Lesson text in Markdown |
 | `src/lessons/` | Lesson order, history timeline and Markdown rendering |
-| `src/algorithms/` | Algorithm models and their tests, with no interface code |
+| `src/algorithms/` | Algorithm models and their tests, with no interface code. `hand/` holds the ciphers on the `/algorithms` pages |
+| `src/library.rs` | The list of algorithms on the `/algorithms` pages |
 | `assets/` | Styles and icon |
 
 ## Contributing

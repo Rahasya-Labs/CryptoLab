@@ -2,6 +2,7 @@ mod algorithms;
 mod app;
 mod components;
 mod lessons;
+mod library;
 mod motion;
 mod pages;
 mod theme;
