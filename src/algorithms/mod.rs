@@ -1,6 +1,7 @@
 pub mod aes;
 pub mod encoding;
 pub mod frequency;
+pub mod hand;
 pub mod homophonic;
 pub mod polybius;
 pub mod sha256;
