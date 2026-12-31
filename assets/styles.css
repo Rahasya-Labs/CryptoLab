@@ -541,11 +541,15 @@ button.bit:active { transform: scale(0.92); }
     .lesson-layout { grid-template-columns: minmax(0, 1fr); }
     .outline { display: none; }
     .algorithm-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .algorithm-open { display: inline-flex; justify-self: start; }
-    .algorithm-close { display: inline-flex; flex: none; align-self: flex-end; }
-    .algorithm-nav { position: fixed; inset: 0 auto 0 0; width: min(20rem, 86vw); height: 100%; max-height: none; }
-    .algorithm-nav:not(:popover-open) { display: none; }
-    .algorithm-nav::backdrop { background: rgb(0 0 0 / 0.6); }
+    /* A browser without popovers shows the whole list above the page. */
+    .algorithm-nav { position: static; height: auto; }
+    @supports selector(:popover-open) {
+        .algorithm-open { display: inline-flex; justify-self: start; }
+        .algorithm-close { display: inline-flex; flex: none; align-self: flex-end; }
+        .algorithm-nav { position: fixed; inset: 0 auto 0 0; width: min(20rem, 86vw); height: 100%; max-height: none; }
+        .algorithm-nav:not(:popover-open) { display: none; }
+        .algorithm-nav::backdrop { background: rgb(0 0 0 / 0.6); }
+    }
 }
 @media (max-width: 56rem) {
     .hero .container { grid-template-columns: minmax(0, 1fr); }
