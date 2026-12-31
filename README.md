@@ -1,5 +1,7 @@
 # CryptoLab
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/19115/badge)](https://www.bestpractices.dev/projects/19115)
+
 **Learn. Visualize. Experiment. Understand.**
 
 *Cryptography ko samjho. Apni bhasha mein. Apne examples ke saath.*
