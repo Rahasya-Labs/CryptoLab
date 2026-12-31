@@ -10,10 +10,11 @@ use crate::{
         badge::Badge,
         callout::Callout,
         facts_table::FactsTable,
+        key_fields::KeyFields,
         letter_pairs::LetterPairs,
-        panel::{Panel, RangeField, ResultField, TextField},
+        panel::{Panel, ResultField, TextField},
     },
-    library::{ALGORITHMS, ALPHABET, Algorithm, Key, find},
+    library::{ALGORITHMS, ALPHABET, Algorithm, find},
     pages::not_found::NotFoundPage,
 };
 
@@ -35,26 +36,31 @@ pub fn AlgorithmPage() -> impl IntoView {
 fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
     let message = RwSignal::new("Meet me at the ghat".to_string());
     let decrypt = RwSignal::new(false);
-    let (key, controls) = match algorithm.key {
-        Key::None => (RwSignal::new(0), None),
-        Key::Shift { id, start } => {
-            let key = RwSignal::new(start);
-            let controls = view! {
-                <RangeField id label="Key" max=25 value=key />
-                <label class="check">
-                    <input
-                        type="checkbox"
-                        prop:checked=decrypt
-                        on:change:target=move |ev| decrypt.set(ev.target().checked())
-                    />
-                    "Decrypt instead"
-                </label>
-            };
-            (key, Some(controls))
-        }
+    let key: Vec<RwSignal<u8>> = algorithm
+        .starting_key()
+        .into_iter()
+        .map(RwSignal::new)
+        .collect();
+    let numbers = {
+        let key = key.clone();
+        Signal::derive(move || key.iter().map(|number| number.get()).collect::<Vec<u8>>())
     };
-    let result = Signal::derive(move || algorithm.run(key.get(), &message.read(), decrypt.get()));
-    let written = Signal::derive(move || algorithm.run(key.get(), ALPHABET, false));
+    let controls = (!algorithm.keys.is_empty()).then(|| {
+        view! {
+            <KeyFields algorithm key />
+            <label class="check">
+                <input
+                    type="checkbox"
+                    prop:checked=decrypt
+                    on:change:target=move |ev| decrypt.set(ev.target().checked())
+                />
+                "Decrypt instead"
+            </label>
+        }
+    });
+    let result =
+        Signal::derive(move || algorithm.run(&numbers.read(), &message.read(), decrypt.get()));
+    let written = Signal::derive(move || algorithm.run(&numbers.read(), ALPHABET, false));
     // Without a key, encrypting twice brings the message back, so there is nothing to choose.
     let note = controls
         .is_none()
@@ -93,7 +99,7 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
                 <Callout>"This is teaching code. Never use it for real secrets."</Callout>
             <FactsTable algorithms=std::slice::from_ref(algorithm) />
             <p>
-                <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson"</A>
+                <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson on replacing letters"</A>
             </p>
             <h2>"Sources"</h2>
             <ul>{sources}</ul>

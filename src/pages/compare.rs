@@ -7,9 +7,10 @@ use crate::{
     components::{
         callout::Callout,
         facts_table::FactsTable,
-        panel::{Panel, RangeField, ResultField, TextField},
+        key_fields::KeyFields,
+        panel::{Panel, ResultField, TextField},
     },
-    library::{ALGORITHMS, Key},
+    library::ALGORITHMS,
 };
 
 /// Every algorithm listed is a text cipher. When another kind arrives, group them here:
@@ -20,24 +21,23 @@ pub fn ComparePage() -> impl IntoView {
     let results = ALGORITHMS
         .iter()
         .map(|algorithm| {
-            let (key, slider) = match algorithm.key {
-                Key::None => (RwSignal::new(0), None),
-                Key::Shift { id, start } => {
-                    let key = RwSignal::new(start);
-                    let label = format!("{} key", algorithm.name);
-                    (
-                        key,
-                        Some(view! { <RangeField id label max=25 value=key /> }),
-                    )
-                }
-            };
+            let key: Vec<RwSignal<u8>> = algorithm
+                .starting_key()
+                .into_iter()
+                .map(RwSignal::new)
+                .collect();
+            let numbers = key.clone();
+            let result = Signal::derive(move || {
+                let numbers: Vec<u8> = numbers.iter().map(|number| number.get()).collect();
+                algorithm.run(&numbers, &message.read(), false)
+            });
             view! {
-                {slider}
+                <KeyFields algorithm key named=true />
                 <ResultField
                     id=algorithm.slug
                     label=algorithm.name
                     inputs="message"
-                    value=Signal::derive(move || algorithm.run(key.get(), &message.read(), false))
+                    value=result
                 />
             }
         })
@@ -48,16 +48,13 @@ pub fn ComparePage() -> impl IntoView {
         <article class="lesson">
             <h1>"Compare algorithms"</h1>
             <p>"Type one message and see what each cipher makes of it."</p>
-            <div class="bench">
+            // Stacked, because the facts table gains a column with every cipher.
+            <Callout>"This is teaching code. Never use it for real secrets."</Callout>
             <Panel id="compare" title="Try it">
                 <TextField id="message" label="Message" value=message />
                 {results}
             </Panel>
-            <div class="bench-notes">
-                <Callout>"This is teaching code. Never use it for real secrets."</Callout>
             <FactsTable algorithms=&ALGORITHMS />
-            </div>
-            </div>
         </article>
     }
 }

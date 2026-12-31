@@ -21,11 +21,13 @@ use crate::{
         facts_table::FactsTable,
         fingerprint::Fingerprint,
         icon::{GlyphView, Icon, IconView, PADLOCK, SPEECH},
+        key_fields::KeyFields,
         letter_bars::{LetterBars, ranked},
         letter_grid::{Layout, LetterGrid},
         letter_pairs::LetterPairs,
         logo::Logo,
         motion_toggle::MotionToggle,
+        panel::ChoiceField,
         panel::{BlockField, Panel, RangeField, ResultField, TextField},
         puppet::Puppet,
         quiz::{Choice, Quiz},
@@ -367,6 +369,7 @@ fn Shapes() -> impl IntoView {
 fn Controls() -> impl IntoView {
     let message = RwSignal::new("Namaste".to_string());
     let amount = RwSignal::new(3_u8);
+    let choice = RwSignal::new(3_u8);
     let block = RwSignal::new("16 letters fit".to_string());
     view! {
         <Part id="controls">
@@ -413,7 +416,7 @@ fn Controls() -> impl IntoView {
             </Specimen>
             <Specimen
                 name="Panel and fields"
-                source="panel::{Panel, TextField, RangeField, BlockField, ResultField}"
+                source="panel::{Panel, TextField, RangeField, ChoiceField, BlockField, ResultField}"
                 when="The frame for anything the reader can try. Results update while they type."
                 code="<Panel id=\"example\" title=\"Try it: repeat a message\">\n    <TextField id=\"example-text\" label=\"Message\" value=message />\n    <RangeField id=\"example-times\" label=\"Times\" max=5 value=amount />\n    <ResultField\n        id=\"example-result\"\n        label=\"Result\"\n        inputs=\"example-text example-times\"\n        value=Signal::derive(move || message.read().repeat(amount.get().into()))\n    />\n</Panel>"
             >
@@ -421,6 +424,7 @@ fn Controls() -> impl IntoView {
                     <BlockField id="example-block" label="One AES block" value=block />
                     <TextField id="example-text" label="Message" value=message />
                     <RangeField id="example-times" label="Times" max=5 value=amount />
+                    <ChoiceField id="example-choice" label="Only some numbers" choices=&[1, 3, 5] value=choice />
                     <ResultField
                         id="example-result"
                         label="Result"
@@ -444,6 +448,20 @@ fn Controls() -> impl IntoView {
                 code="<FactsTable algorithms=&ALGORITHMS />"
             >
                 <FactsTable algorithms=&ALGORITHMS />
+            </Specimen>
+            <Specimen
+                name="Key fields"
+                source="key_fields::KeyFields"
+                when="The numbers an algorithm needs, from its entry in the list."
+                code="<KeyFields algorithm key />"
+            >
+                <Panel id="example-key" title="Try it: choose a key">
+                    <KeyFields
+                        algorithm=&ALGORITHMS[2]
+                        key=vec![RwSignal::new(5), RwSignal::new(8)]
+                        named=true
+                    />
+                </Panel>
             </Specimen>
             <Specimen
                 name="Site header and footer"

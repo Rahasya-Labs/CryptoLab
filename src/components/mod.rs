@@ -9,6 +9,7 @@ pub mod demos;
 pub mod facts_table;
 pub mod fingerprint;
 pub mod icon;
+pub mod key_fields;
 pub mod kolam;
 pub mod letter_bars;
 pub mod letter_grid;

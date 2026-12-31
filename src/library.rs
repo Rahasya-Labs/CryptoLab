@@ -1,20 +1,37 @@
 //! Every algorithm on the `/algorithms` pages, described once.
 
 use crate::{
-    algorithms::hand::{atbash::Atbash, base::Cipher, caesar_cipher::CaesarCipher},
+    algorithms::hand::{
+        affine_cipher::AffineCipher, atbash::Atbash, base::Cipher, caesar_cipher::CaesarCipher,
+    },
     components::badge::Status,
 };
 
-/// What the reader chooses before running a cipher.
+/// One number the reader chooses before running a cipher.
+pub struct KeyField {
+    /// Names the field on the page.
+    pub id: &'static str,
+    pub label: &'static str,
+    pub start: u8,
+    pub values: Values,
+}
+
 #[derive(Clone, Copy)]
-pub enum Key {
-    None,
-    /// A number of places from 0 to 25.
-    /// `id` names the slider on the page.
-    Shift {
-        id: &'static str,
-        start: u8,
-    },
+pub enum Values {
+    /// Any number from 0 to this one.
+    UpTo(u8),
+    /// Only these.
+    Only(&'static [u8]),
+}
+
+impl Values {
+    #[cfg(test)]
+    pub fn all(self) -> Vec<u8> {
+        match self {
+            Self::UpTo(max) => (0..=max).collect(),
+            Self::Only(values) => values.to_vec(),
+        }
+    }
 }
 
 pub struct Algorithm {
@@ -24,7 +41,8 @@ pub struct Algorithm {
     pub kind: &'static str,
     /// The heading it is listed under.
     pub family: &'static str,
-    pub key: Key,
+    /// The numbers the cipher needs, in the order [`Algorithm::cipher`] takes them.
+    pub keys: &'static [KeyField],
     pub possible_keys: &'static str,
     pub status: Status,
     /// How it is broken, in one sentence.
@@ -33,14 +51,18 @@ pub struct Algorithm {
     pub lesson: &'static str,
     /// Title and address.
     pub sources: &'static [(&'static str, &'static str)],
-    /// Builds the cipher for a key. A cipher without a key ignores it.
-    pub cipher: fn(u8) -> Box<dyn Cipher>,
+    /// Builds the cipher from one number for each of [`Algorithm::keys`].
+    pub cipher: fn(&[u8]) -> Box<dyn Cipher>,
 }
 
 pub const ALPHABET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 impl Algorithm {
-    pub fn run(&self, key: u8, text: &str, decrypt: bool) -> String {
+    pub fn starting_key(&self) -> Vec<u8> {
+        self.keys.iter().map(|field| field.start).collect()
+    }
+
+    pub fn run(&self, key: &[u8], text: &str, decrypt: bool) -> String {
         let cipher = (self.cipher)(key);
         if decrypt {
             cipher.decrypt(text)
@@ -50,17 +72,19 @@ impl Algorithm {
     }
 }
 
-pub static ALGORITHMS: [Algorithm; 2] = [
+pub static ALGORITHMS: [Algorithm; 3] = [
     Algorithm {
         slug: "caesar",
         name: "Caesar cipher",
         summary: "Every letter moves the same number of places along the alphabet.",
         kind: "Substitution cipher",
         family: "Substitution",
-        key: Key::Shift {
+        keys: &[KeyField {
             id: "caesar-key",
+            label: "Key",
             start: 3,
-        },
+            values: Values::UpTo(25),
+        }],
         possible_keys: "25 useful shifts",
         status: Status::Broken,
         breaks: "Try all 25 shifts and read which one makes sense.",
@@ -75,7 +99,7 @@ pub static ALGORITHMS: [Algorithm; 2] = [
                 "https://en.wikipedia.org/wiki/Caesar_cipher",
             ),
         ],
-        cipher: |key| Box::new(CaesarCipher { key }),
+        cipher: |key| Box::new(CaesarCipher { key: key[0] }),
     },
     Algorithm {
         slug: "atbash",
@@ -83,13 +107,50 @@ pub static ALGORITHMS: [Algorithm; 2] = [
         summary: "The alphabet is written backwards: A as Z, B as Y, and so on.",
         kind: "Substitution cipher",
         family: "Substitution",
-        key: Key::None,
+        keys: &[],
         possible_keys: "No key: there is only one alphabet",
         status: Status::Broken,
         breaks: "Anyone who knows the method can read every message.",
         lesson: "by-hand/replacing-letters",
         sources: &[("Wikipedia: Atbash", "https://en.wikipedia.org/wiki/Atbash")],
         cipher: |_| Box::new(Atbash {}),
+    },
+    Algorithm {
+        slug: "affine",
+        name: "Affine cipher",
+        summary: "Each letter's number is multiplied by a, then b is added.",
+        kind: "Substitution cipher",
+        family: "Substitution",
+        keys: &[
+            KeyField {
+                id: "affine-a",
+                label: "Key a",
+                start: 5,
+                // Only numbers that share no factor with 26 can be undone.
+                values: Values::Only(&[1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25]),
+            },
+            KeyField {
+                id: "affine-b",
+                label: "Key b",
+                start: 8,
+                values: Values::UpTo(25),
+            },
+        ],
+        possible_keys: "312 keys: 12 choices for a, 26 for b",
+        status: Status::Broken,
+        breaks: "Two letters guessed correctly are enough to work out both numbers.",
+        lesson: "by-hand/replacing-letters",
+        sources: &[(
+            "Wikipedia: Affine cipher",
+            "https://en.wikipedia.org/wiki/Affine_cipher",
+        )],
+        cipher: |key| {
+            Box::new(AffineCipher {
+                a: key[0],
+                b: key[1],
+                m: 26,
+            })
+        },
     },
 ];
 
@@ -159,11 +220,7 @@ mod tests {
     fn every_cipher_gives_the_message_back() {
         let message = "Namaste, Duniya! नमस्ते 🙂";
         for algorithm in &ALGORITHMS {
-            let key = match algorithm.key {
-                Key::Shift { start, .. } => start,
-                Key::None => 0,
-            };
-            let cipher = (algorithm.cipher)(key);
+            let cipher = (algorithm.cipher)(&algorithm.starting_key());
             let secret = cipher.encrypt(message);
             assert_ne!(secret, message, "{}", algorithm.slug);
             assert_eq!(cipher.decrypt(&secret), message, "{}", algorithm.slug);
@@ -173,9 +230,12 @@ mod tests {
     #[test]
     fn running_a_cipher_both_ways() {
         let caesar = find("caesar").unwrap();
-        assert_eq!(caesar.run(3, ALPHABET, false), "DEFGHIJKLMNOPQRSTUVWXYZABC");
-        assert_eq!(caesar.run(3, "Phhw ph", true), "Meet me");
-        assert_eq!(caesar.run(3, "", false), "");
+        assert_eq!(
+            caesar.run(&[3], ALPHABET, false),
+            "DEFGHIJKLMNOPQRSTUVWXYZABC"
+        );
+        assert_eq!(caesar.run(&[3], "Phhw ph", true), "Meet me");
+        assert_eq!(caesar.run(&[3], "", false), "");
     }
 
     /// Pages has no fallback, so each address needs its own file.
@@ -206,8 +266,27 @@ mod tests {
                 .map(|(family, found)| (family, found.iter().map(|a| a.slug).collect()))
                 .collect()
         };
-        assert_eq!(names(""), [("Substitution", vec!["caesar", "atbash"])]);
+        assert_eq!(
+            names(""),
+            [("Substitution", vec!["caesar", "atbash", "affine"])]
+        );
         assert_eq!(names("  ATB "), [("Substitution", vec!["atbash"])]);
         assert!(names("rot99").is_empty());
+    }
+
+    /// Every key the page can offer works, so none of them can crash it.
+    #[test]
+    fn every_offered_affine_key_works() {
+        let affine = find("affine").unwrap();
+        let [a, b] = affine.keys else {
+            panic!("affine has two numbers")
+        };
+        for a in a.values.all() {
+            for b in b.values.all() {
+                let secret = affine.run(&[a, b], "Namaste", false);
+                assert_eq!(affine.run(&[a, b], &secret, true), "Namaste", "a={a} b={b}");
+            }
+        }
+        assert_eq!(a.values.all().len() * b.values.all().len(), 312);
     }
 }

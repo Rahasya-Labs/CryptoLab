@@ -53,6 +53,39 @@ pub fn RangeField(
     }
 }
 
+/// A list to pick one number from, for when only some numbers will do.
+#[component]
+pub fn ChoiceField(
+    id: &'static str,
+    #[prop(into)] label: String,
+    choices: &'static [u8],
+    value: RwSignal<u8>,
+) -> impl IntoView {
+    let options = choices
+        .iter()
+        .map(|&choice| {
+            view! {
+                <option value=choice.to_string() selected=move || value.get() == choice>
+                    {choice}
+                </option>
+            }
+        })
+        .collect_view();
+    view! {
+        <label for=id>{label}</label>
+        <select
+            id=id
+            on:change:target=move |ev| {
+                if let Ok(new) = ev.target().value().parse() {
+                    value.set(new);
+                }
+            }
+        >
+            {options}
+        </select>
+    }
+}
+
 /// A labelled result. `inputs` lists the ids of the fields it is worked out from.
 #[component]
 pub fn ResultField(

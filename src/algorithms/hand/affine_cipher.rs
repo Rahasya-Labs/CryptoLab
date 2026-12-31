@@ -14,7 +14,7 @@ pub struct AffineCipher {
 
 impl Cipher for AffineCipher {
     fn encrypt(&self, message: &str) -> String {
-        affine(&message, self.a, self.b, self.m)
+        affine(message, self.a, self.b, self.m)
     }
 
     fn decrypt(&self, message: &str) -> String {
