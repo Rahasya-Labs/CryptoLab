@@ -14,7 +14,7 @@ use crate::{
         letter_pairs::LetterPairs,
         panel::{Panel, ResultField, TextField},
     },
-    library::{ALGORITHMS, ALPHABET, Algorithm, find},
+    library::{ALGORITHMS, ALPHABET, Algorithm, find, find_concept},
     pages::not_found::NotFoundPage,
 };
 
@@ -61,10 +61,23 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
     let result =
         Signal::derive(move || algorithm.run(&numbers.read(), &message.read(), decrypt.get()));
     let written = Signal::derive(move || algorithm.run(&numbers.read(), ALPHABET, false));
+    let working = move || algorithm.working(&numbers.read(), &message.read(), decrypt.get());
     // Without a key, encrypting twice brings the message back, so there is nothing to choose.
     let note = controls
         .is_none()
         .then_some("Run the result through again and your message comes back.");
+    let maths = algorithm
+        .maths
+        .iter()
+        .filter_map(|slug| find_concept(slug))
+        .map(|concept| {
+            view! {
+                <li>
+                    <A href=page(&format!("/maths/{}", concept.slug))>{concept.name}</A>
+                </li>
+            }
+        })
+        .collect_view();
     let sources = algorithm
         .sources
         .iter()
@@ -94,13 +107,21 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
                 <LetterPairs written />
                 <p class="demo-note">"Top: your letter. Bottom: how it is written."</p>
                 <p class="demo-note">{note}</p>
+                <h3>"The first letter, worked out"</h3>
+                <p class="maths-words">
+                    {move || working().unwrap_or_else(|| "Type a letter from A to Z to see its sum.".to_string())}
+                </p>
             </Panel>
             <div class="bench-notes">
                 <Callout>"This is teaching code. Never use it for real secrets."</Callout>
+            <h2>"How it works"</h2>
+            <p>{algorithm.how}</p>
             <FactsTable algorithms=std::slice::from_ref(algorithm) />
             <p>
                 <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson on replacing letters"</A>
             </p>
+            <h2>"The mathematics"</h2>
+            <ul>{maths}</ul>
             <h2>"Sources"</h2>
             <ul>{sources}</ul>
             </div>

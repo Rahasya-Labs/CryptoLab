@@ -313,6 +313,35 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .algorithm-nav small .icon { width: 0.875rem; height: 0.875rem; }
 .nav-compare { flex: none; padding-top: 0.5rem !important; border-top: 1px solid var(--line); }
 .algorithm-open, .algorithm-close { display: none; }
+
+/* ---- Pictures of the mathematics ---- */
+.maths-picture { display: block; width: 100%; max-height: 30rem; margin-top: 1rem; }
+.maths-clock { max-width: 30rem; margin-inline: auto; }
+.maths-keys { max-width: 44rem; margin-inline: auto; }
+.maths-picture text { fill: var(--text); font: 17px var(--font); text-anchor: middle; }
+.maths-picture .maths-small { fill: var(--muted); font-size: 13px; }
+.maths-picture rect { fill: var(--sunken); stroke: var(--line); }
+.maths-clock .maths-on rect { fill: var(--kumkum); }
+.maths-clock .maths-on text { fill: #fff; font-weight: 700; }
+.maths-jump { stroke: var(--haldi); stroke-width: 1.5; }
+.maths-jump.maths-newest { stroke-width: 5; }
+.maths-squares .maths-whole { stroke: var(--control); }
+.maths-squares .maths-cut rect { fill: var(--surface); stroke: var(--haldi); stroke-width: 2; }
+.maths-squares .maths-cut text { font-size: 22px; }
+.maths-squares .maths-cut.maths-on rect { fill: var(--kumkum); }
+.maths-squares .maths-cut.maths-on text { fill: #fff; font-weight: 700; }
+.maths-keys rect.maths-on { fill: var(--kumkum); stroke: var(--haldi); }
+.maths-words { min-height: 4.8em; margin-top: 0.75rem; }
+.maths-ladder { margin-top: 1rem; font-variant-numeric: tabular-nums; }
+.maths-ladder tr.maths-newest { background: var(--sunken); font-weight: 700; }
+.maths-guesses { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+.maths-guesses div { display: grid; gap: 0.25rem; }
+.maths-guesses select { min-width: 5rem; }
+/* The pictures shrink on a small phone, so their words are drawn larger. */
+@media (max-width: 30rem) {
+    .maths-keys text { font-size: 20px; }
+    .maths-squares .maths-cut text { font-size: 30px; }
+}
 .bench-notes ul { margin: 0; padding-left: 1.25rem; }
 
 .lesson { display: grid; gap: 1.75rem; min-width: 0; }
@@ -583,8 +612,8 @@ button.bit:active { transform: scale(0.92); }
     .lesson-nav { grid-template-columns: 1fr; }
     .lesson-nav .next { grid-column: 1; }
 }
-/* Three links do not fit beside the name on a small phone, so they take a row of their own. */
-@media (max-width: 30rem) {
+/* The links do not fit beside the name on a phone, so they take a row of their own. */
+@media (max-width: 36rem) {
     .site-header .container { flex-wrap: wrap; }
     .site-header .wordmark { margin-right: auto; }
     .site-header nav { order: 1; width: 100%; min-height: 2.75rem; margin-left: 0; }

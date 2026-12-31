@@ -3,6 +3,7 @@ pub mod encoding;
 pub mod frequency;
 pub mod hand;
 pub mod homophonic;
+pub mod number_theory;
 pub mod polybius;
 pub mod sha256;
 pub mod shift;

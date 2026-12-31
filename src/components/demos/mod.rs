@@ -1,21 +1,25 @@
 //! Interactive demos that lessons place with a marker.
 
 mod cipher_wheel;
+mod clock;
 mod compare_hashes;
 mod encoding;
 mod first_letters;
 mod hanuman;
 mod homophones;
 mod horse_verse;
+mod ladder;
 mod moving_letters;
 mod polybius;
 mod send_message;
 mod shift;
 mod shift_rows;
 mod shift_steps;
+mod squares;
 mod substitution;
 mod timeline;
 mod try_every_key;
+mod two_letters;
 mod workbench;
 mod xor;
 
@@ -29,6 +33,10 @@ use crate::lessons::{
 #[component]
 pub fn DemoView(demo: Demo) -> impl IntoView {
     match demo {
+        Demo::Clock => view! { <clock::ClockDemo /> }.into_any(),
+        Demo::Squares => view! { <squares::SquaresDemo /> }.into_any(),
+        Demo::Ladder => view! { <ladder::LadderDemo /> }.into_any(),
+        Demo::TwoLetters => view! { <two_letters::TwoLettersDemo /> }.into_any(),
         Demo::Shift => view! { <shift::ShiftDemo /> }.into_any(),
         Demo::CipherWheel => view! { <cipher_wheel::CipherWheelDemo /> }.into_any(),
         Demo::SendMessage => view! { <send_message::SendMessageDemo /> }.into_any(),

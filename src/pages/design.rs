@@ -482,7 +482,7 @@ fn Content() -> impl IntoView {
                 name="Algorithm list"
                 source="algorithm_nav::AlgorithmNav"
                 when="The sidebar of the algorithm pages. On a narrow screen a button opens it over the page."
-                code="<AlgorithmNav shown=Signal::stored(\"caesar\".to_string()) />"
+                code="<AlgorithmNav shown=Signal::stored(\"caesar\".to_string()) />\n<AlgorithmNav shown=shown maths=true />"
             >
                 <AlgorithmNav shown=Signal::stored("caesar".to_string()) />
             </Specimen>
@@ -764,6 +764,10 @@ fn Motion() -> impl IntoView {
 #[component]
 fn Demos() -> impl IntoView {
     let demos = [
+        ("clock", Demo::Clock),
+        ("squares", Demo::Squares),
+        ("ladder", Demo::Ladder),
+        ("two-letters", Demo::TwoLetters),
         ("send-message", Demo::SendMessage),
         ("cipher-wheel", Demo::CipherWheel),
         ("hanuman", Demo::Hanuman),

@@ -30,11 +30,16 @@ pub fn FactsTable(algorithms: &'static [Algorithm]) -> impl IntoView {
                 </thead>
                 <tbody>
                     {row("Kind", |a| a.kind.into_any())}
+                    {row("To encrypt", |a| a.encrypts.into_any())}
+                    {row("To decrypt", |a| a.decrypts.into_any())}
                     {row("Possible keys", |a| a.possible_keys.into_any())}
                     {row("Status", |a| view! { <Badge status=a.status /> }.into_any())}
                     {row("How it breaks", |a| a.breaks.into_any())}
                 </tbody>
             </table>
+            <p class="demo-note">
+                "x is the number of the plain letter and y of the secret letter, from A = 0 to Z = 25."
+            </p>
         </div>
     }
 }

@@ -20,6 +20,8 @@ pub fn SiteFooter() -> impl IntoView {
                 <nav aria-label="Footer">
                     <A href=page("/")>"Home"</A>
                     <A href=page("/learn")>"Learn"</A>
+                    <A href=page("/algorithms")>"Algorithms"</A>
+                    <A href=page("/maths")>"Maths"</A>
                     <A href=page("/aes")>"AES"</A>
                     <A href=page("/design")>"Design system"</A>
                 </nav>
