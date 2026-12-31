@@ -14,4 +14,6 @@ Please do not open a public issue. Use [the private form on GitHub](https://gith
 
 Say what you did, what happened, and which browser you used. Never include real passwords or keys.
 
+We try to reply within 7 days, and publish the details of the vulnerability once a fix is live.
+
 Only the current version at <https://rahasya-labs.github.io/CryptoLab/> gets fixes.

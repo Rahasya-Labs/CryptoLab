@@ -1,0 +1,4 @@
+# Read by OpenSSF Scorecard. Remove an entry once `cargo tree -i <library>` finds nothing.
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+reason = "`paste` is no longer maintained, but has no known security hole. Leptos 0.8 brings it in, and there is no newer version."
