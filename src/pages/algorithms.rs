@@ -32,6 +32,9 @@ pub fn AlgorithmsPage() -> impl IntoView {
             <h1>"Algorithms"</h1>
             <p>"Pick one and try it with your own words."</p>
             <ol class="lesson-list">{algorithms}</ol>
+            <p>
+                <A href=page("/algorithms/compare")>"Compare them side by side"</A>
+            </p>
         </article>
     }
 }

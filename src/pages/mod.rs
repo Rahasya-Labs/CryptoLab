@@ -1,6 +1,7 @@
 pub mod aes;
 pub mod algorithm;
 pub mod algorithms;
+pub mod compare;
 pub mod design;
 pub mod home;
 pub mod learn;

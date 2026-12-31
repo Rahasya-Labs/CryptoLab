@@ -31,7 +31,7 @@ pub fn TextField(id: &'static str, label: &'static str, value: RwSignal<String>)
 #[component]
 pub fn RangeField(
     id: &'static str,
-    label: &'static str,
+    #[prop(into)] label: String,
     #[prop(optional)] min: u8,
     max: u8,
     value: RwSignal<u8>,
