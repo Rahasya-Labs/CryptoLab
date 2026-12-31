@@ -4,6 +4,7 @@ use crate::{
     algorithms::substitution::Alphabet,
     components::{
         badge::{Badge, Status},
+        letter_pairs::LetterPairs,
         panel::{Panel, ResultField, TextField},
     },
 };
@@ -21,25 +22,10 @@ pub fn SubstitutionDemo() -> impl IntoView {
             Alphabet::from_keyword(&keyword.read())
         }
     });
-    let pairs = (0..26_u8)
-        .map(|place| {
-            view! {
-                <span class="letter-pair">
-                    <span>{char::from(b'A' + place)}</span>
-                    <strong>{move || char::from(alphabet.read().0[usize::from(place)])}</strong>
-                </span>
-            }
-        })
-        .collect_view();
-    let label = move || {
-        let letters: Vec<String> = alphabet
-            .read()
-            .0
-            .iter()
-            .map(|&l| char::from(l).to_string())
-            .collect();
-        format!("The letters A to Z are written as {}", letters.join(" "))
-    };
+    let written = Signal::derive(move || {
+        let letters = alphabet.read().0;
+        letters.iter().map(|&l| char::from(l)).collect::<String>()
+    });
     view! {
         <Panel id="substitution" title="Try it: mix the alphabet">
             <p class="demo-status">
@@ -70,9 +56,7 @@ pub fn SubstitutionDemo() -> impl IntoView {
                 />
                 "Use the alphabet backwards instead (Atbash)"
             </label>
-            <div class="letter-pairs" role="img" aria-label=label>
-                {pairs}
-            </div>
+            <LetterPairs written />
             <p class="demo-note">"Top: your letter. Bottom: how it is written."</p>
             <ResultField
                 id="substitution-result"

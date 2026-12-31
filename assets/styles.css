@@ -269,6 +269,10 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .facts caption { padding-bottom: 0.5rem; color: var(--muted); text-align: left; }
 .facts th, .facts td { padding: 0.625rem 2.5rem 0.5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
 
+/* A panel or wide table on a plain page takes the width of the text. */
+.page > .demo, .page > .facts-scroll { width: 100%; max-width: 48rem; }
+.facts-scroll { overflow-x: auto; }
+
 .lesson-list { width: 100%; margin: 0; padding: 0; list-style: none; counter-reset: lesson; }
 .lesson-list li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding-block: 1.25rem; border-top: 1px solid var(--line); counter-increment: lesson; }
 .lesson-list li::before { content: counter(lesson); grid-row: span 2; color: var(--muted); font-size: 1.5rem; font-weight: 650; line-height: 1.1; }

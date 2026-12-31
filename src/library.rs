@@ -10,7 +10,9 @@ use crate::{
 pub enum Key {
     None,
     /// A number of places from 0 to 25.
+    /// `id` names the slider on the page.
     Shift {
+        id: &'static str,
         start: u8,
     },
 }
@@ -33,13 +35,29 @@ pub struct Algorithm {
     pub cipher: fn(u8) -> Box<dyn Cipher>,
 }
 
+pub const ALPHABET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+impl Algorithm {
+    pub fn run(&self, key: u8, text: &str, decrypt: bool) -> String {
+        let cipher = (self.cipher)(key);
+        if decrypt {
+            cipher.decrypt(text)
+        } else {
+            cipher.encrypt(text)
+        }
+    }
+}
+
 pub static ALGORITHMS: [Algorithm; 2] = [
     Algorithm {
         slug: "caesar",
         name: "Caesar cipher",
         summary: "Every letter moves the same number of places along the alphabet.",
         kind: "Substitution cipher",
-        key: Key::Shift { start: 3 },
+        key: Key::Shift {
+            id: "caesar-key",
+            start: 3,
+        },
         possible_keys: "25 useful shifts",
         status: Status::Broken,
         breaks: "Try all 25 shifts and read which one makes sense.",
@@ -110,7 +128,7 @@ mod tests {
         let message = "Namaste, Duniya! नमस्ते 🙂";
         for algorithm in &ALGORITHMS {
             let key = match algorithm.key {
-                Key::Shift { start } => start,
+                Key::Shift { start, .. } => start,
                 Key::None => 0,
             };
             let cipher = (algorithm.cipher)(key);
@@ -118,5 +136,13 @@ mod tests {
             assert_ne!(secret, message, "{}", algorithm.slug);
             assert_eq!(cipher.decrypt(&secret), message, "{}", algorithm.slug);
         }
+    }
+
+    #[test]
+    fn running_a_cipher_both_ways() {
+        let caesar = find("caesar").unwrap();
+        assert_eq!(caesar.run(3, ALPHABET, false), "DEFGHIJKLMNOPQRSTUVWXYZABC");
+        assert_eq!(caesar.run(3, "Phhw ph", true), "Meet me");
+        assert_eq!(caesar.run(3, "", false), "");
     }
 }

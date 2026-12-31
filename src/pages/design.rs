@@ -17,10 +17,12 @@ use crate::{
         cipher_wheel::CipherWheel,
         decipher::Decipher,
         demos::DemoView,
+        facts_table::FactsTable,
         fingerprint::Fingerprint,
         icon::{GlyphView, Icon, IconView, PADLOCK, SPEECH},
         letter_bars::{LetterBars, ranked},
         letter_grid::{Layout, LetterGrid},
+        letter_pairs::LetterPairs,
         logo::Logo,
         motion_toggle::MotionToggle,
         panel::{BlockField, Panel, RangeField, ResultField, TextField},
@@ -35,6 +37,7 @@ use crate::{
         theme_toggle::ThemeToggle,
     },
     lessons::body::Demo,
+    library::ALGORITHMS,
 };
 
 /// Address and title of each part of the page, in order.
@@ -424,6 +427,22 @@ fn Controls() -> impl IntoView {
                         value=Signal::derive(move || message.read().repeat(amount.get().into()))
                     />
                 </Panel>
+            </Specimen>
+            <Specimen
+                name="Letter pairs"
+                source="letter_pairs::LetterPairs"
+                when="Shows what each letter is written as, for any cipher that swaps letters."
+                code="<LetterPairs written=Signal::stored(\"ZYXWVUTSRQPONMLKJIHGFEDCBA\".to_string()) />"
+            >
+                <LetterPairs written=Signal::stored("ZYXWVUTSRQPONMLKJIHGFEDCBA".to_string()) />
+            </Specimen>
+            <Specimen
+                name="Facts table"
+                source="facts_table::FactsTable"
+                when="The facts about one algorithm, or several of the same kind side by side."
+                code="<FactsTable algorithms=&ALGORITHMS />"
+            >
+                <FactsTable algorithms=&ALGORITHMS />
             </Specimen>
             <Specimen
                 name="Site header and footer"
