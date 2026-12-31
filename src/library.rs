@@ -22,6 +22,8 @@ pub struct Algorithm {
     pub name: &'static str,
     pub summary: &'static str,
     pub kind: &'static str,
+    /// The heading it is listed under.
+    pub family: &'static str,
     pub key: Key,
     pub possible_keys: &'static str,
     pub status: Status,
@@ -54,6 +56,7 @@ pub static ALGORITHMS: [Algorithm; 2] = [
         name: "Caesar cipher",
         summary: "Every letter moves the same number of places along the alphabet.",
         kind: "Substitution cipher",
+        family: "Substitution",
         key: Key::Shift {
             id: "caesar-key",
             start: 3,
@@ -79,6 +82,7 @@ pub static ALGORITHMS: [Algorithm; 2] = [
         name: "Atbash",
         summary: "The alphabet is written backwards: A as Z, B as Y, and so on.",
         kind: "Substitution cipher",
+        family: "Substitution",
         key: Key::None,
         possible_keys: "No key: there is only one alphabet",
         status: Status::Broken,
@@ -96,6 +100,25 @@ pub fn shown(path: &str) -> &str {
         Some("algorithms") | None => ALGORITHMS[0].slug,
         Some(name) => name,
     }
+}
+
+/// The algorithms whose names hold `query`, family by family in the order listed.
+pub fn families(query: &str) -> Vec<(&'static str, Vec<&'static Algorithm>)> {
+    let query = query.trim().to_lowercase();
+    let mut families: Vec<(&str, Vec<&Algorithm>)> = Vec::new();
+    for algorithm in &ALGORITHMS {
+        if !algorithm.name.to_lowercase().contains(&query) {
+            continue;
+        }
+        match families
+            .iter_mut()
+            .find(|(family, _)| *family == algorithm.family)
+        {
+            Some((_, found)) => found.push(algorithm),
+            None => families.push((algorithm.family, vec![algorithm])),
+        }
+    }
+    families
 }
 
 pub fn find(slug: &str) -> Option<&'static Algorithm> {
@@ -173,5 +196,18 @@ mod tests {
         assert_eq!(shown("/CryptoLab/algorithms/"), "caesar");
         assert_eq!(shown("/algorithms/atbash"), "atbash");
         assert_eq!(shown("/CryptoLab/algorithms/compare"), "compare");
+    }
+
+    #[test]
+    fn searching_keeps_the_families() {
+        let names = |query: &str| -> Vec<(&str, Vec<&str>)> {
+            families(query)
+                .into_iter()
+                .map(|(family, found)| (family, found.iter().map(|a| a.slug).collect()))
+                .collect()
+        };
+        assert_eq!(names(""), [("Substitution", vec!["caesar", "atbash"])]);
+        assert_eq!(names("  ATB "), [("Substitution", vec!["atbash"])]);
+        assert!(names("rot99").is_empty());
     }
 }

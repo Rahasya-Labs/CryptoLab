@@ -147,8 +147,8 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .spoke { transform: rotate(calc(360deg * var(--spoke) / 16)); transform-origin: 32px 32px; }
 
 /* The stepped edge of a temple. */
-.temple-border, .demo::before, .site-footer::before { --steps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 0v3.5h3.5V7H7v3.5h3.5V14h7v-3.5H21V7h3.5V3.5H28V0z'/%3E%3C/svg%3E"); display: block; width: 100%; height: 14px; background: var(--haldi); mask: var(--steps) 0 0 / 28px 14px repeat-x; }
-.demo::before, .site-footer::before { content: ""; position: absolute; inset: 0 0 auto; }
+.temple-border, .demo::before, .site-footer::before, .algorithm-nav::before { --steps: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 0v3.5h3.5V7H7v3.5h3.5V14h7v-3.5H21V7h3.5V3.5H28V0z'/%3E%3C/svg%3E"); display: block; width: 100%; height: 14px; background: var(--haldi); mask: var(--steps) 0 0 / 28px 14px repeat-x; }
+.demo::before, .site-footer::before, .algorithm-nav::before { content: ""; position: absolute; inset: 0 0 auto; }
 
 /* ---- Temple scene ---- */
 
@@ -294,7 +294,25 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .outline a { display: block; margin-left: -1px; padding: 0.5rem 0 0.5rem 1rem; border-left: 3px solid transparent; color: var(--muted); text-decoration: none; }
 .outline a:hover { color: var(--text); }
 .outline a[aria-current="page"] { border-color: var(--haldi); color: var(--text); font-weight: 600; }
-.algorithm-nav ol + ol { margin-top: 1.5rem; }
+.algorithm-layout { grid-template-columns: 18rem minmax(0, 1fr); }
+/* A panel with the temple edge. It is a popover, so that narrow screens can open it with a button. */
+.algorithm-nav { display: flex; flex-direction: column; gap: 0.75rem; position: sticky; top: 1rem; inset-inline: auto; align-self: start; width: auto; height: calc(100vh - 2rem); max-height: none; margin: 0; padding: 2rem 0.75rem 1rem; border: 1px solid var(--line); background: var(--surface); color: var(--text); overflow: hidden; }
+.algorithm-nav input { flex: none; width: 100%; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--control); border-radius: 0.25rem; background: var(--bg); color: var(--text); font: inherit; }
+.nav-list { min-height: 0; overflow-y: auto; }
+.algorithm-nav p { padding: 0.5rem 0.5rem 0.25rem; font-weight: 700; }
+.algorithm-nav .nav-none { color: var(--muted); font-weight: 400; }
+.algorithm-nav ul { margin: 0; padding: 0; list-style: none; }
+.algorithm-nav a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.375rem 0.625rem; border-radius: 0.25rem; color: var(--muted); line-height: 1.3; text-decoration: none; }
+/* A square like the logo's: hollow for the others, filled for the one on screen. */
+.algorithm-nav a::before { content: ""; flex: none; width: 0.625rem; height: 0.625rem; border: 1px solid var(--control); }
+.algorithm-nav a:hover { background: var(--bg); color: var(--text); }
+.algorithm-nav a[aria-current="page"] { background: var(--bg); color: var(--text); font-weight: 650; }
+.algorithm-nav a[aria-current="page"]::before { border-color: var(--haldi); background: var(--haldi); }
+.algorithm-nav small { display: flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 450; }
+.algorithm-nav small.nav-broken { color: var(--warn); }
+.algorithm-nav small .icon { width: 0.875rem; height: 0.875rem; }
+.nav-compare { flex: none; padding-top: 0.5rem !important; border-top: 1px solid var(--line); }
+.algorithm-open, .algorithm-close { display: none; }
 .bench-notes ul { margin: 0; padding-left: 1.25rem; }
 
 .lesson { display: grid; gap: 1.75rem; min-width: 0; }
@@ -522,12 +540,12 @@ button.bit:active { transform: scale(0.92); }
 @media (max-width: 64rem) {
     .lesson-layout { grid-template-columns: minmax(0, 1fr); }
     .outline { display: none; }
-    .outline.algorithm-nav { display: block; position: static; }
-    .algorithm-nav ol { display: flex; flex-wrap: wrap; gap: 0 1.25rem; border-left: 0; }
-    .algorithm-nav ol + ol { margin-top: 0; }
-    .algorithm-nav p { padding-left: 0; }
-    .algorithm-nav a { margin: 0; padding: 0.625rem 0; border-left: 0; border-bottom: 3px solid transparent; }
-    .lesson-layout:has(.algorithm-nav) { gap: 1.5rem; }
+    .algorithm-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .algorithm-open { display: inline-flex; justify-self: start; }
+    .algorithm-close { display: inline-flex; flex: none; align-self: flex-end; }
+    .algorithm-nav { position: fixed; inset: 0 auto 0 0; width: min(20rem, 86vw); height: 100%; max-height: none; }
+    .algorithm-nav:not(:popover-open) { display: none; }
+    .algorithm-nav::backdrop { background: rgb(0 0 0 / 0.6); }
 }
 @media (max-width: 56rem) {
     .hero .container { grid-template-columns: minmax(0, 1fr); }

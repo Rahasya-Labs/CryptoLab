@@ -23,7 +23,7 @@ const REACH: f64 = 190.0;
 const QUIET: &str =
     ".site-header .container, .outline, .lesson, .page, .roadmap, .site-footer .container";
 /// These hide the kolam, so nothing is drawn behind them.
-const SOLID: &str = ".site-header, .hero, .demo";
+const SOLID: &str = ".site-header, .hero, .demo, .algorithm-nav";
 /// Milliseconds between frames. Drawing slowly needs no more, and phones stay cool.
 const FRAME: f64 = 30.0;
 /// Right, down, left, up.

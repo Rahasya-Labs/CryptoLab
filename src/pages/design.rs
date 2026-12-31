@@ -463,7 +463,7 @@ fn Content() -> impl IntoView {
             <Specimen
                 name="Algorithm list"
                 source="algorithm_nav::AlgorithmNav"
-                when="The sidebar of the algorithm pages. On a narrow screen it sits above them."
+                when="The sidebar of the algorithm pages. On a narrow screen a button opens it over the page."
                 code="<AlgorithmNav shown=Signal::stored(\"caesar\".to_string()) />"
             >
                 <AlgorithmNav shown=Signal::stored("caesar".to_string()) />

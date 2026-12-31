@@ -10,7 +10,7 @@ pub fn AlgorithmsPage() -> impl IntoView {
     let pathname = use_location().pathname;
     let shown = Signal::derive(move || shown(&pathname.read()).to_string());
     view! {
-        <div class="container lesson-layout">
+        <div class="container lesson-layout algorithm-layout">
             <AlgorithmNav shown />
             <Outlet />
         </div>
