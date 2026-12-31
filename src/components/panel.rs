@@ -27,6 +27,29 @@ pub fn TextField(id: &'static str, label: &'static str, value: RwSignal<String>)
     }
 }
 
+/// A one-line box for a keyword. Say what counts as a letter when the word has none.
+#[component]
+pub fn WordField(
+    id: &'static str,
+    #[prop(into)] label: String,
+    value: RwSignal<String>,
+) -> impl IntoView {
+    view! {
+        <div class="block-field">
+            <label for=id>{label}</label>
+            <input
+                id=id
+                type="text"
+                maxlength="12"
+                autocomplete="off"
+                spellcheck="false"
+                prop:value=value
+                on:input:target=move |ev| value.set(ev.target().value())
+            />
+        </div>
+    }
+}
+
 /// A slider that always shows its value.
 #[component]
 pub fn RangeField(

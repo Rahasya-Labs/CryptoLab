@@ -9,12 +9,16 @@ use crate::{
     components::{
         badge::Badge,
         callout::Callout,
+        demos::moving_letters::{column_layout, rail_layout},
         facts_table::FactsTable,
-        key_fields::KeyFields,
-        letter_pairs::LetterPairs,
+        key_fields::{KeyFields, key_numbers, key_parts},
+        letter_grid::LetterGrid,
+        letter_pairs::{LetterPairs, LetterStacks},
         panel::{Panel, ResultField, TextField},
+        step_player::StepPlayer,
     },
-    library::{ALGORITHMS, ALPHABET, Algorithm, find, find_concept},
+    lessons,
+    library::{ALGORITHMS, ALPHABET, Algorithm, Picture, find, find_concept},
     pages::not_found::NotFoundPage,
 };
 
@@ -36,18 +40,11 @@ pub fn AlgorithmPage() -> impl IntoView {
 fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
     let message = RwSignal::new("Meet me at the ghat".to_string());
     let decrypt = RwSignal::new(false);
-    let key: Vec<RwSignal<u8>> = algorithm
-        .starting_key()
-        .into_iter()
-        .map(RwSignal::new)
-        .collect();
-    let numbers = {
-        let key = key.clone();
-        Signal::derive(move || key.iter().map(|number| number.get()).collect::<Vec<u8>>())
-    };
+    let parts = key_parts(algorithm);
+    let numbers = key_numbers(parts.clone());
     let controls = (!algorithm.keys.is_empty()).then(|| {
         view! {
-            <KeyFields algorithm key />
+            <KeyFields algorithm parts />
             <label class="check">
                 <input
                     type="checkbox"
@@ -60,8 +57,26 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
     });
     let result =
         Signal::derive(move || algorithm.run(&numbers.read(), &message.read(), decrypt.get()));
-    let written = Signal::derive(move || algorithm.run(&numbers.read(), ALPHABET, false));
+    let problem = move || algorithm.problem(&numbers.read(), &message.read(), decrypt.get());
     let working = move || algorithm.working(&numbers.read(), &message.read(), decrypt.get());
+    let title = match algorithm.picture {
+        Picture::Alphabet | Picture::KeyLetters => Some("The first letter, worked out"),
+        Picture::Pairs => Some("The first pair, worked out"),
+        Picture::Rails | Picture::Columns => None,
+    };
+    let worked = title.map(|title| {
+        let words = move || match working() {
+            Some(words) => words,
+            None if problem().is_some() => {
+                "There is no sum to show until that is put right.".to_string()
+            }
+            None => "Type a letter from A to Z to see its sum.".to_string(),
+        };
+        view! {
+            <h3>{title}</h3>
+            <p class="maths-words">{words}</p>
+        }
+    });
     // Without a key, encrypting twice brings the message back, so there is nothing to choose.
     let note = controls
         .is_none()
@@ -78,6 +93,15 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
             }
         })
         .collect_view();
+    let maths = (!algorithm.maths.is_empty()).then(|| {
+        view! {
+            <h2>"The mathematics"</h2>
+            <ul>{maths}</ul>
+        }
+    });
+    let (section, lesson) = algorithm.lesson.split_once('/').expect("section/lesson");
+    let (section, place) = lessons::find(section, lesson).expect("a test checks the lessons");
+    let lesson = &section.lessons[place];
     let sources = algorithm
         .sources
         .iter()
@@ -103,14 +127,11 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
             <Panel id="try" title="Try it">
                 <TextField id="message" label="Message" value=message />
                 {controls}
+                <p class="key-problem" aria-live="polite">{problem}</p>
                 <ResultField id="result" label="Result" inputs="message" value=result />
-                <LetterPairs written />
-                <p class="demo-note">"Top: your letter. Bottom: how it is written."</p>
+                <CipherPicture algorithm numbers message decrypt />
                 <p class="demo-note">{note}</p>
-                <h3>"The first letter, worked out"</h3>
-                <p class="maths-words">
-                    {move || working().unwrap_or_else(|| "Type a letter from A to Z to see its sum.".to_string())}
-                </p>
+                {worked}
             </Panel>
             <div class="bench-notes">
                 <Callout>"This is teaching code. Never use it for real secrets."</Callout>
@@ -118,14 +139,107 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
             <p>{algorithm.how}</p>
             <FactsTable algorithms=std::slice::from_ref(algorithm) />
             <p>
-                <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson on replacing letters"</A>
+                <A href=page(&format!("/learn/{}", algorithm.lesson))>{format!("Read the lesson: {}", lesson.title)}</A>
             </p>
-            <h2>"The mathematics"</h2>
-            <ul>{maths}</ul>
+            {maths}
             <h2>"Sources"</h2>
             <ul>{sources}</ul>
             </div>
             </div>
         </article>
+    }
+}
+
+/// Shows what the cipher does to the message.
+#[component]
+fn CipherPicture(
+    algorithm: &'static Algorithm,
+    numbers: Signal<Vec<u8>>,
+    message: RwSignal<String>,
+    decrypt: RwSignal<bool>,
+) -> impl IntoView {
+    let stacks =
+        Signal::derive(move || algorithm.stacks(&numbers.read(), &message.read(), decrypt.get()));
+    match algorithm.picture {
+        Picture::Alphabet => {
+            let written = Signal::derive(move || algorithm.run(&numbers.read(), ALPHABET, false));
+            view! {
+                <LetterPairs written />
+                <p class="demo-note">"Top: your letter. Bottom: how it is written."</p>
+            }
+            .into_any()
+        }
+        Picture::KeyLetters => view! {
+            <LetterStacks stacks />
+            <p class="demo-note">
+                "The first 24 letters. Top: the plain letter. Middle: its key letter. Bottom: how it is written."
+            </p>
+        }
+        .into_any(),
+        Picture::Pairs => view! {
+            <LetterStacks stacks twos=true />
+            <p class="demo-note">
+                "The first 24 letters, in pairs. Top: the plain letters. Bottom: how they are written."
+            </p>
+        }
+        .into_any(),
+        Picture::Rails | Picture::Columns => {
+            view! { <MovingPicture algorithm numbers message decrypt /> }.into_any()
+        }
+    }
+}
+
+/// The message written on rails or in columns, and read out step by step.
+#[component]
+fn MovingPicture(
+    algorithm: &'static Algorithm,
+    numbers: Signal<Vec<u8>>,
+    message: RwSignal<String>,
+    decrypt: RwSignal<bool>,
+) -> impl IntoView {
+    let rails = algorithm.picture == Picture::Rails;
+    // A zigzag is one long row, so it has room for fewer characters.
+    let most = if rails { 19 } else { 48 };
+    let step = RwSignal::new(0_usize);
+    let plain = Signal::derive(move || {
+        if decrypt.get() {
+            algorithm.run(&numbers.read(), &message.read(), true)
+        } else {
+            message.get()
+        }
+    });
+    let shown = Signal::derive(move || plain.read().chars().take(most).collect::<Vec<char>>());
+    let layout = Signal::derive(move || {
+        let key = numbers.read();
+        if rails {
+            rail_layout(shown.read().len(), key[0].into())
+        } else {
+            let keyword: String = key.iter().map(|&n| char::from(b'A' + n)).collect();
+            column_layout(shown.read().len(), &keyword)
+        }
+    });
+    Effect::new(move |_| {
+        layout.track();
+        step.set(0);
+    });
+    let note = move || {
+        let long = plain.read().chars().count() > most;
+        let what = if rails { "rail" } else { "column" };
+        let mut note = format!(
+            "The plain message, as it is written down. Each step reads one {what}. An empty tile is a space."
+        );
+        if long {
+            note += &format!(
+                " The picture treats the first {most} characters as a message of their own."
+            );
+        }
+        note
+    };
+    view! {
+        <div class="grid-scroll" tabindex="0" role="region" aria-label="The message, written down">
+            <LetterGrid letters=shown layout step />
+        </div>
+        <StepPlayer step last=Signal::derive(move || layout.read().steps()) />
+        <p class="demo-note">{note}</p>
     }
 }

@@ -37,6 +37,27 @@ pub fn affine(text: &str, a: u8, b: u8, m: u8) -> String {
         .collect()
 }
 
+// Shifts each letter by the next letter of the key. Other characters do not use up the key.
+pub fn vigenere(text: &str, key: &str, decrypt: bool) -> String {
+    let shifts: Vec<u8> = key
+        .chars()
+        .filter(char::is_ascii_alphabetic)
+        .map(|k| k.to_ascii_lowercase() as u8 - b'a')
+        .collect();
+    assert!(!shifts.is_empty(), "key must contain at least one letter");
+
+    let mut shifts = shifts.into_iter().cycle();
+    text.chars()
+        .map(|c| {
+            if !c.is_ascii_alphabetic() {
+                return c.to_string();
+            }
+            let k = shifts.next().unwrap();
+            shift(&c.to_string(), if decrypt { 26 - k } else { k })
+        })
+        .collect()
+}
+
 // Function to Calculate the modular multiplicative inverse of a function (https://en.wikipedia.org/wiki/Modular_multiplicative_inverse)
 pub fn modular_multiplicative_inverse(a: u8, m: u8) -> Option<u8> {
     let m = m as i32;

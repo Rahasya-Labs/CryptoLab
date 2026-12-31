@@ -9,7 +9,7 @@ mod hanuman;
 mod homophones;
 mod horse_verse;
 mod ladder;
-mod moving_letters;
+pub mod moving_letters;
 mod polybius;
 mod send_message;
 mod shift;
