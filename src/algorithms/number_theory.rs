@@ -73,6 +73,11 @@ pub fn inverse(a: u32, m: u32) -> Option<u32> {
     (divisor.remainder == 1).then(|| divisor.t.rem_euclid(m as i32) as u32)
 }
 
+/// A number as mathematics writes it, with a true minus sign.
+pub fn signed(number: i32) -> String {
+    number.to_string().replace('-', "−")
+}
+
 /// Every affine key `(a, b)` for the 26 English letters.
 pub fn keys() -> impl Iterator<Item = (u32, u32)> {
     (1..26)
@@ -139,5 +144,25 @@ mod tests {
         assert_eq!(fitting, [(5, 8)]);
         let cipher = AffineCipher { a: 5, b: 8, m: 26 };
         assert_eq!(cipher.encrypt("ET"), "CZ");
+    }
+
+    /// The table on the page about solving for the key.
+    #[test]
+    fn two_correct_letters_leave_one_key_unless_they_are_13_apart() {
+        for (a, b) in keys() {
+            for (first, second) in (0..26).flat_map(|p| (0..26).map(move |q| (p, q))) {
+                if first == second {
+                    continue;
+                }
+                let write = |plain| (a * plain + b) % 26;
+                let left = keys()
+                    .filter(|&key| {
+                        fits(key, first, write(first)) && fits(key, second, write(second))
+                    })
+                    .count();
+                let apart = first.abs_diff(second);
+                assert_eq!(left, if apart == 13 { 12 } else { 1 }, "{first} {second}");
+            }
+        }
     }
 }

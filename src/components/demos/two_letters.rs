@@ -67,13 +67,10 @@ pub fn TwoLettersDemo() -> impl IntoView {
         match left.as_slice() {
             [] => format!("{start}, no key fits. One of the guesses must be wrong."),
             [(a, b)] => format!("{start}, one key is left: a = {a}, b = {b}."),
-            _ if left.len() <= 4 => {
-                let named: Vec<String> = left
-                    .iter()
-                    .map(|(a, b)| format!("a = {a}, b = {b}"))
-                    .collect();
-                format!("{start}, {} keys fit: {}.", left.len(), named.join("; "))
-            }
+            _ if step.get() == 2 => format!(
+                "{start}, {} keys still fit. The second guess told Eve nothing new, so she needs another letter.",
+                left.len()
+            ),
             _ => format!("{start}, {} keys fit.", left.len()),
         }
     };

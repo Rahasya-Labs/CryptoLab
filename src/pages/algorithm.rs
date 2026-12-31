@@ -61,6 +61,7 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
     let result =
         Signal::derive(move || algorithm.run(&numbers.read(), &message.read(), decrypt.get()));
     let written = Signal::derive(move || algorithm.run(&numbers.read(), ALPHABET, false));
+    let working = move || algorithm.working(&numbers.read(), &message.read(), decrypt.get());
     // Without a key, encrypting twice brings the message back, so there is nothing to choose.
     let note = controls
         .is_none()
@@ -106,9 +107,15 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
                 <LetterPairs written />
                 <p class="demo-note">"Top: your letter. Bottom: how it is written."</p>
                 <p class="demo-note">{note}</p>
+                <h3>"The first letter, worked out"</h3>
+                <p class="maths-words">
+                    {move || working().unwrap_or_else(|| "Type a letter from A to Z to see its sum.".to_string())}
+                </p>
             </Panel>
             <div class="bench-notes">
                 <Callout>"This is teaching code. Never use it for real secrets."</Callout>
+            <h2>"How it works"</h2>
+            <p>{algorithm.how}</p>
             <FactsTable algorithms=std::slice::from_ref(algorithm) />
             <p>
                 <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson on replacing letters"</A>

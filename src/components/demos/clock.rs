@@ -31,17 +31,22 @@ fn words(a: u32, step: usize) -> String {
     }
     let total = step as u32 * a;
     let now = total % 26;
-    let mut words = format!(
-        "{step} × {a} = {total}. Take away whole turns of 26 and {now} is left: {}.",
-        letter(now)
-    );
+    let reached = 26 / gcd(26, a);
+    let mut words = format!("Jump {step}: {a} × {step} = {total}");
+    if total >= 26 {
+        words += &format!(", and {total} mod 26 = {now}");
+    }
+    words += ". ";
+    // The 26th jump only comes back to the start.
+    if step < 26 {
+        words += &format!("So {} becomes {}.", letter(step as u32), letter(now));
+    }
     if now == 1 {
         words += &format!(" We landed on number 1, so {step} undoes {a}.");
     }
-    let reached = 26 / gcd(26, a);
     if step as u32 == reached {
         words += &if reached == 26 {
-            format!(" Every letter was reached, so {a} can be used as a key.")
+            format!("Back at A. Every letter was reached, so {a} can be used as a key.")
         } else {
             format!(" Back at A after only {reached} letters, so {a} cannot be used.")
         };
@@ -107,5 +112,27 @@ pub fn ClockDemo() -> impl IntoView {
             <p class="maths-words">{said}</p>
             <StepPlayer step last />
         </Panel>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn each_jump_says_which_letter_it_stands_for() {
+        assert_eq!(words(5, 1), "Jump 1: 5 × 1 = 5. So B becomes F.");
+        assert_eq!(
+            words(5, 6),
+            "Jump 6: 5 × 6 = 30, and 30 mod 26 = 4. So G becomes E."
+        );
+        assert!(
+            words(5, 26)
+                .ends_with("= 0. Back at A. Every letter was reached, so 5 can be used as a key.")
+        );
+        assert_eq!(
+            words(13, 2),
+            "Jump 2: 13 × 2 = 26, and 26 mod 26 = 0. So C becomes A. Back at A after only 2 letters, so 13 cannot be used."
+        );
     }
 }
