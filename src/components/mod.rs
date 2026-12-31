@@ -1,3 +1,4 @@
+pub mod algorithm_nav;
 pub mod alphabet_strip;
 pub mod badge;
 pub mod bit_row;

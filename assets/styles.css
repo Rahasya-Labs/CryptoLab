@@ -276,7 +276,7 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .bench-notes { display: grid; justify-items: start; gap: 1.5rem; }
 .facts-scroll { width: 100%; overflow-x: auto; }
 .facts-scroll .facts { width: 100%; }
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
     .bench { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(2rem, 4vw, 4rem); }
 }
 
@@ -284,10 +284,6 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .lesson-list li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding-block: 1.25rem; border-top: 1px solid var(--line); counter-increment: lesson; }
 .lesson-list li::before { content: counter(lesson); grid-row: span 2; color: var(--muted); font-size: 1.5rem; font-weight: 650; line-height: 1.1; }
 .lesson-list p { margin-top: 0.25rem; color: var(--muted); }
-/* A list whose order means nothing has no numbers. */
-.lesson-list.unnumbered { padding-left: 0; }
-.lesson-list.unnumbered li { grid-template-columns: minmax(0, 1fr); }
-.lesson-list.unnumbered li::before { content: none; }
 
 /* ---- Lessons ---- */
 
@@ -298,6 +294,8 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .outline a { display: block; margin-left: -1px; padding: 0.5rem 0 0.5rem 1rem; border-left: 3px solid transparent; color: var(--muted); text-decoration: none; }
 .outline a:hover { color: var(--text); }
 .outline a[aria-current="page"] { border-color: var(--haldi); color: var(--text); font-weight: 600; }
+.algorithm-nav ol + ol { margin-top: 1.5rem; }
+.bench-notes ul { margin: 0; padding-left: 1.25rem; }
 
 .lesson { display: grid; gap: 1.75rem; min-width: 0; }
 .lesson > * { min-width: 0; }
@@ -514,7 +512,6 @@ button.bit:active { transform: scale(0.92); }
     .lesson-list li > :is(h3, p) { grid-row: 1; margin-top: 0; }
     .lesson-list li { grid-template-columns: 3rem minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; column-gap: 1rem; }
     .lesson-list li::before { grid-row: 1; }
-    .lesson-list.unnumbered li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
     .roadmap li { align-items: center; }
     .roadmap li > div { flex: 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem; align-items: baseline; }
     .roadmap li p { margin-top: 0; }
@@ -525,6 +522,12 @@ button.bit:active { transform: scale(0.92); }
 @media (max-width: 64rem) {
     .lesson-layout { grid-template-columns: minmax(0, 1fr); }
     .outline { display: none; }
+    .outline.algorithm-nav { display: block; position: static; }
+    .algorithm-nav ol { display: flex; flex-wrap: wrap; gap: 0 1.25rem; border-left: 0; }
+    .algorithm-nav ol + ol { margin-top: 0; }
+    .algorithm-nav p { padding-left: 0; }
+    .algorithm-nav a { margin: 0; padding: 0.625rem 0; border-left: 0; border-bottom: 3px solid transparent; }
+    .lesson-layout:has(.algorithm-nav) { gap: 1.5rem; }
 }
 @media (max-width: 56rem) {
     .hero .container { grid-template-columns: minmax(0, 1fr); }

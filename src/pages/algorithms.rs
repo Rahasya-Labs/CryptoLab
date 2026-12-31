@@ -1,41 +1,18 @@
-//! The list of algorithms.
+//! The frame around the algorithm pages: the list on one side, the chosen one beside it.
 
 use leptos::prelude::*;
-use leptos_meta::Title;
-use leptos_router::components::A;
+use leptos_router::{components::Outlet, hooks::use_location};
 
-use crate::{app::page, components::badge::Badge, library::ALGORITHMS};
+use crate::{components::algorithm_nav::AlgorithmNav, library::shown};
 
 #[component]
 pub fn AlgorithmsPage() -> impl IntoView {
-    let algorithms = ALGORITHMS
-        .iter()
-        .map(|algorithm| {
-            view! {
-                <li>
-                    <h3>
-                        <A href=page(&format!("/algorithms/{}", algorithm.slug))>{algorithm.name}</A>
-                    </h3>
-                    <p>
-                        <Badge status=algorithm.status />
-                        " "
-                        {algorithm.summary}
-                    </p>
-                </li>
-            }
-        })
-        .collect_view();
-
+    let pathname = use_location().pathname;
+    let shown = Signal::derive(move || shown(&pathname.read()).to_string());
     view! {
-        <Title text="Algorithms" />
-        <article class="container page">
-            <h1>"Algorithms"</h1>
-            <p>"Pick one and try it with your own words."</p>
-            <h2>"Ciphers"</h2>
-            <ul class="lesson-list unnumbered">{algorithms}</ul>
-            <p>
-                <A href=page("/algorithms/compare")>"Compare them side by side"</A>
-            </p>
-        </article>
+        <div class="container lesson-layout">
+            <AlgorithmNav shown />
+            <Outlet />
+        </div>
     }
 }

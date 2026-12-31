@@ -2,10 +2,8 @@
 
 use leptos::prelude::*;
 use leptos_meta::Title;
-use leptos_router::components::A;
 
 use crate::{
-    app::page,
     components::{
         callout::Callout,
         facts_table::FactsTable,
@@ -47,7 +45,7 @@ pub fn ComparePage() -> impl IntoView {
 
     view! {
         <Title text="Compare algorithms" />
-        <article class="container page">
+        <article class="lesson">
             <h1>"Compare algorithms"</h1>
             <p>"Type one message and see what each cipher makes of it."</p>
             <div class="bench">
@@ -58,9 +56,6 @@ pub fn ComparePage() -> impl IntoView {
             <div class="bench-notes">
                 <Callout>"This is teaching code. Never use it for real secrets."</Callout>
             <FactsTable algorithms=&ALGORITHMS />
-            <p>
-                <A href=page("/algorithms")>"All algorithms"</A>
-            </p>
             </div>
             </div>
         </article>

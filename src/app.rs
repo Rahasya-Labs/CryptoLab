@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_meta::{Title, provide_meta_context};
 use leptos_router::{
-    components::{Route, Router, Routes},
+    components::{ParentRoute, Route, Router, Routes},
     path,
 };
 
@@ -47,9 +47,11 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("/") view=HomePage />
                     <Route path=path!("/learn") view=LearnPage />
                     <Route path=path!("/learn/:section/:lesson") view=LessonPage />
-                    <Route path=path!("/algorithms") view=AlgorithmsPage />
-                    <Route path=path!("/algorithms/compare") view=ComparePage />
-                    <Route path=path!("/algorithms/:name") view=AlgorithmPage />
+                    <ParentRoute path=path!("/algorithms") view=AlgorithmsPage>
+                        <Route path=path!("") view=AlgorithmPage />
+                        <Route path=path!("compare") view=ComparePage />
+                        <Route path=path!(":name") view=AlgorithmPage />
+                    </ParentRoute>
                     <Route path=path!("/aes") view=AesPage />
                     <Route path=path!("/design") view=DesignPage />
                 </Routes>

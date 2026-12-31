@@ -10,6 +10,7 @@ use crate::{
         transposition::scytale_order,
     },
     components::{
+        algorithm_nav::AlgorithmNav,
         alphabet_strip::AlphabetStrip,
         badge::{Badge, Status},
         bit_row::BitRow,
@@ -459,6 +460,14 @@ fn Controls() -> impl IntoView {
 fn Content() -> impl IntoView {
     view! {
         <Part id="content">
+            <Specimen
+                name="Algorithm list"
+                source="algorithm_nav::AlgorithmNav"
+                when="The sidebar of the algorithm pages. On a narrow screen it sits above them."
+                code="<AlgorithmNav shown=Signal::stored(\"caesar\".to_string()) />"
+            >
+                <AlgorithmNav shown=Signal::stored("caesar".to_string()) />
+            </Specimen>
             <Specimen
                 name="Bench"
                 source=".bench, .bench-notes"

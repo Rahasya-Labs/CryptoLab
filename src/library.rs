@@ -89,6 +89,15 @@ pub static ALGORITHMS: [Algorithm; 2] = [
     },
 ];
 
+/// What the address of an algorithm page shows: a slug, or `compare`.
+/// `/algorithms` on its own shows the first algorithm.
+pub fn shown(path: &str) -> &str {
+    match path.trim_end_matches('/').rsplit('/').next() {
+        Some("algorithms") | None => ALGORITHMS[0].slug,
+        Some(name) => name,
+    }
+}
+
 pub fn find(slug: &str) -> Option<&'static Algorithm> {
     ALGORITHMS.iter().find(|algorithm| algorithm.slug == slug)
 }
@@ -156,5 +165,13 @@ mod tests {
             assert!(words.contains(&address.as_str()), "{address}");
         }
         assert!(words.contains(&"algorithms"));
+    }
+
+    #[test]
+    fn the_address_says_which_page_is_shown() {
+        assert_eq!(shown("/algorithms"), "caesar");
+        assert_eq!(shown("/CryptoLab/algorithms/"), "caesar");
+        assert_eq!(shown("/algorithms/atbash"), "atbash");
+        assert_eq!(shown("/CryptoLab/algorithms/compare"), "compare");
     }
 }

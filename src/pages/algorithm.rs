@@ -13,14 +13,19 @@ use crate::{
         letter_pairs::LetterPairs,
         panel::{Panel, RangeField, ResultField, TextField},
     },
-    library::{ALPHABET, Algorithm, Key, find},
+    library::{ALGORITHMS, ALPHABET, Algorithm, Key, find},
     pages::not_found::NotFoundPage,
 };
 
 #[component]
 pub fn AlgorithmPage() -> impl IntoView {
     let params = use_params_map();
-    move || match find(params.read().get_str("name").unwrap_or_default()) {
+    // `/algorithms` has no name in it, and shows the first algorithm.
+    move || match params
+        .read()
+        .get_str("name")
+        .map_or(Some(&ALGORITHMS[0]), find)
+    {
         Some(algorithm) => view! { <AlgorithmView algorithm /> }.into_any(),
         None => view! { <NotFoundPage /> }.into_any(),
     }
@@ -68,7 +73,7 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
 
     view! {
         <Title text=algorithm.name />
-        <article class="container page">
+        <article class="lesson">
             <h1>{algorithm.name}</h1>
             <p>
                 <Badge status=algorithm.status />
@@ -89,8 +94,6 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
             <FactsTable algorithms=std::slice::from_ref(algorithm) />
             <p>
                 <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson"</A>
-                " · "
-                <A href=page("/algorithms/compare")>"Compare algorithms"</A>
             </p>
             <h2>"Sources"</h2>
             <ul>{sources}</ul>
