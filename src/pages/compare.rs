@@ -50,15 +50,19 @@ pub fn ComparePage() -> impl IntoView {
         <article class="container page">
             <h1>"Compare algorithms"</h1>
             <p>"Type one message and see what each cipher makes of it."</p>
-            <Callout>"This is teaching code. Never use it for real secrets."</Callout>
+            <div class="bench">
             <Panel id="compare" title="Try it">
                 <TextField id="message" label="Message" value=message />
                 {results}
             </Panel>
+            <div class="bench-notes">
+                <Callout>"This is teaching code. Never use it for real secrets."</Callout>
             <FactsTable algorithms=&ALGORITHMS />
             <p>
                 <A href=page("/algorithms")>"All algorithms"</A>
             </p>
+            </div>
+            </div>
         </article>
     }
 }

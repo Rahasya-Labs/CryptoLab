@@ -269,9 +269,16 @@ header > .fingerprint, .hero .fingerprint { animation: draw 1100ms steps(64) bac
 .facts caption { padding-bottom: 0.5rem; color: var(--muted); text-align: left; }
 .facts th, .facts td { padding: 0.625rem 2.5rem 0.5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
 
-/* A panel or wide table on a plain page takes the width of the text. */
-.page > .demo, .page > .facts-scroll { width: 100%; max-width: 48rem; }
-.facts-scroll { overflow-x: auto; }
+/* Something to try, with what to know about it beside it. One column until the screen is wide. */
+.bench { display: grid; width: 100%; align-items: start; gap: 2rem; }
+.bench > *, .bench-notes > * { min-width: 0; }
+.bench .letter-pairs { max-width: none; }
+.bench-notes { display: grid; justify-items: start; gap: 1.5rem; }
+.facts-scroll { width: 100%; overflow-x: auto; }
+.facts-scroll .facts { width: 100%; }
+@media (min-width: 64rem) {
+    .bench { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(2rem, 4vw, 4rem); }
+}
 
 .lesson-list { width: 100%; margin: 0; padding: 0; list-style: none; counter-reset: lesson; }
 .lesson-list li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding-block: 1.25rem; border-top: 1px solid var(--line); counter-increment: lesson; }

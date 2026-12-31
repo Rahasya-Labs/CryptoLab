@@ -460,6 +460,19 @@ fn Content() -> impl IntoView {
     view! {
         <Part id="content">
             <Specimen
+                name="Bench"
+                source=".bench, .bench-notes"
+                when="Something to try, with notes beside it on a wide screen. On a phone the notes come after."
+                code="<div class=\"bench\">\n    <Panel id=\"try\" title=\"Try it\">...</Panel>\n    <div class=\"bench-notes\">...</div>\n</div>"
+            >
+                <div class="bench">
+                    <p>"The thing to try."</p>
+                    <div class="bench-notes">
+                        <p>"What to know about it."</p>
+                    </div>
+                </div>
+            </Specimen>
+            <Specimen
                 name="Callout"
                 source="callout::Callout"
                 when="Something the reader must not miss. At most one or two per lesson."

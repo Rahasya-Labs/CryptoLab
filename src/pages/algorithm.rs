@@ -75,7 +75,7 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
                 " "
                 {algorithm.summary}
             </p>
-            <Callout>"This is teaching code. Never use it for real secrets."</Callout>
+            <div class="bench">
             <Panel id="try" title="Try it">
                 <TextField id="message" label="Message" value=message />
                 {controls}
@@ -84,6 +84,8 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
                 <p class="demo-note">"Top: your letter. Bottom: how it is written."</p>
                 <p class="demo-note">{note}</p>
             </Panel>
+            <div class="bench-notes">
+                <Callout>"This is teaching code. Never use it for real secrets."</Callout>
             <FactsTable algorithms=std::slice::from_ref(algorithm) />
             <p>
                 <A href=page(&format!("/learn/{}", algorithm.lesson))>"Read the lesson"</A>
@@ -92,6 +94,8 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
             </p>
             <h2>"Sources"</h2>
             <ul>{sources}</ul>
+            </div>
+            </div>
         </article>
     }
 }
