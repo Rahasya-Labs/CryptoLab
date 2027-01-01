@@ -33,6 +33,9 @@ pub fn WordField(
     id: &'static str,
     #[prop(into)] label: String,
     value: RwSignal<String>,
+    /// The most characters it takes.
+    #[prop(default = 12)]
+    most: u8,
 ) -> impl IntoView {
     view! {
         <div class="block-field">
@@ -40,7 +43,7 @@ pub fn WordField(
             <input
                 id=id
                 type="text"
-                maxlength="12"
+                maxlength=most.to_string()
                 autocomplete="off"
                 spellcheck="false"
                 prop:value=value

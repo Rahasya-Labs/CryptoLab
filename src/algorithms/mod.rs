@@ -1,4 +1,5 @@
 pub mod aes;
+pub mod des_steps;
 pub mod encoding;
 pub mod frequency;
 pub mod hand;

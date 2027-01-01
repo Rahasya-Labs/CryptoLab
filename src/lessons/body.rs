@@ -29,6 +29,16 @@ pub enum Demo {
     Polybius,
     Workbench,
     Homophones,
+    DesHistory,
+    DesJourney,
+    DesRound,
+    DesMixer,
+    DesSBox,
+    DesKeys,
+    DesMachine,
+    DesAvalanche,
+    DesBlocks,
+    DesCrack,
 }
 
 #[derive(Debug, PartialEq)]
@@ -107,6 +117,16 @@ fn demo_named(name: &str) -> Result<Demo, String> {
         "polybius" => Ok(Demo::Polybius),
         "workbench" => Ok(Demo::Workbench),
         "homophones" => Ok(Demo::Homophones),
+        "des-history" => Ok(Demo::DesHistory),
+        "des-journey" => Ok(Demo::DesJourney),
+        "des-round" => Ok(Demo::DesRound),
+        "des-mixer" => Ok(Demo::DesMixer),
+        "des-s-box" => Ok(Demo::DesSBox),
+        "des-keys" => Ok(Demo::DesKeys),
+        "des-machine" => Ok(Demo::DesMachine),
+        "des-avalanche" => Ok(Demo::DesAvalanche),
+        "des-blocks" => Ok(Demo::DesBlocks),
+        "des-crack" => Ok(Demo::DesCrack),
         _ => Err(format!("unknown demo: {name}")),
     }
 }

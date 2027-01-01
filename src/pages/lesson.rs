@@ -41,6 +41,15 @@ pub fn LessonPage() -> impl IntoView {
     }
 }
 
+/// Goes to the part that the address names. Such a link arrives before the text is on the page.
+pub fn scroll_to_part() {
+    let hash = window().location().hash().unwrap_or_default();
+    let part = hash.strip_prefix('#').filter(|id| !id.is_empty());
+    if let Some(part) = part.and_then(|id| document().get_element_by_id(id)) {
+        part.scroll_into_view();
+    }
+}
+
 #[component]
 fn LessonView(section: &'static Section, index: usize, focus_title: bool) -> impl IntoView {
     let lesson = &section.lessons[index];
@@ -50,14 +59,7 @@ fn LessonView(section: &'static Section, index: usize, focus_title: bool) -> imp
             let _ = title.focus();
         }
     });
-    // A link to a section arrives before the lesson is on the page.
-    Effect::new(move |_| {
-        let hash = window().location().hash().unwrap_or_default();
-        let section = hash.strip_prefix('#').filter(|id| !id.is_empty());
-        if let Some(section) = section.and_then(|id| document().get_element_by_id(id)) {
-            section.scroll_into_view();
-        }
-    });
+    Effect::new(|_| scroll_to_part());
     let blocks = parse_body(lesson.body)
         .expect("tests check that every lesson parses")
         .into_iter()

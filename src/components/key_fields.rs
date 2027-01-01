@@ -4,7 +4,7 @@ use leptos::prelude::*;
 
 use crate::{
     components::panel::{ChoiceField, RangeField, WordField},
-    library::{Algorithm, KeyField, Values, word},
+    library::{Algorithm, KeyField, Values, hex_key, word},
 };
 
 /// What the reader has chosen for one part of the key.
@@ -12,6 +12,7 @@ use crate::{
 pub enum KeyPart {
     Number(RwSignal<u8>),
     Word(RwSignal<String>),
+    Hex(RwSignal<String>),
 }
 
 /// One part for each of the algorithm's fields, set to its first value.
@@ -21,6 +22,7 @@ pub fn key_parts(algorithm: &Algorithm) -> Vec<KeyPart> {
             KeyPart::Number(RwSignal::new(start))
         }
         Values::Word(start) => KeyPart::Word(RwSignal::new(start.to_string())),
+        Values::Hex(start) => KeyPart::Hex(RwSignal::new(start.to_string())),
     };
     algorithm
         .keys
@@ -34,6 +36,7 @@ pub fn key_numbers(parts: Vec<KeyPart>) -> Signal<Vec<u8>> {
     let numbers = |part: &KeyPart| match part {
         KeyPart::Number(number) => vec![number.get()],
         KeyPart::Word(keyword) => word(&keyword.read()),
+        KeyPart::Hex(digits) => hex_key(&digits.read()),
     };
     Signal::derive(move || parts.iter().flat_map(numbers).collect())
 }
@@ -91,7 +94,12 @@ pub fn KeyFields(
                 }
                 .into_any(),
                 (_, KeyPart::Word(value)) => view! { <WordField id label value /> }.into_any(),
-                (Values::Word(_), KeyPart::Number(_)) => unreachable!("see key_parts"),
+                (_, KeyPart::Hex(value)) => {
+                    view! { <WordField id label most=16 value /> }.into_any()
+                }
+                (Values::Word(_) | Values::Hex(_), KeyPart::Number(_)) => {
+                    unreachable!("see key_parts")
+                }
             }
         })
         .collect_view();

@@ -4,8 +4,8 @@ use crate::{
     algorithms::{
         hand::{
             affine_cipher::AffineCipher, atbash::Atbash, base::Cipher, caesar_cipher::CaesarCipher,
-            columnar::ColumnarCipher, hill_cipher::HillCipher, rail_fence::RailFenceCipher,
-            vigenere::VigenereCipher,
+            columnar::ColumnarCipher, des::DesCipher, hill_cipher::HillCipher,
+            rail_fence::RailFenceCipher, vigenere::VigenereCipher,
         },
         number_theory::{gcd, inverse, signed},
         transposition::letters,
@@ -32,6 +32,8 @@ pub enum Values {
     Cell(u8),
     /// A word. Only its letters A to Z count.
     Word(&'static str),
+    /// 16 hex digits: 8 bytes.
+    Hex(&'static str),
 }
 
 impl Values {
@@ -41,7 +43,7 @@ impl Values {
             Self::Range { min, max, .. } => (min..=max).collect(),
             Self::Only { choices, .. } => choices.to_vec(),
             Self::Cell(_) => (0..26).collect(),
-            Self::Word(_) => panic!("there is no end of words"),
+            Self::Word(_) | Self::Hex(_) => panic!("too many to list"),
         }
     }
 }
@@ -72,6 +74,8 @@ pub enum Picture {
     Rails,
     /// Rows under a keyword that are read column by column.
     Columns,
+    /// Nothing beside the result: the story below it has pictures of its own.
+    Story,
 }
 
 pub struct Algorithm {
@@ -105,6 +109,9 @@ pub struct Algorithm {
     pub lesson: &'static str,
     /// Title and address.
     pub sources: &'static [(&'static str, &'static str)],
+    /// A longer explanation under the workbench, for an algorithm with many parts: HTML with
+    /// demo markers, made by `build.rs` from `content/algorithms/<slug>.md`.
+    pub story: Option<&'static str>,
     /// Builds the cipher from the numbers of [`Algorithm::keys`].
     pub cipher: fn(&[u8]) -> Box<dyn Cipher>,
 }
@@ -158,6 +165,7 @@ impl Algorithm {
                 vec![start]
             }
             Values::Word(start) => word(start),
+            Values::Hex(start) => hex_key(start),
         };
         self.keys.iter().flat_map(start).collect()
     }
@@ -303,7 +311,59 @@ fn first_pair(key: &[u8], text: &str, decrypt: bool) -> Option<String> {
     Some(format!("{words}{} {}", column(p, r), column(q, s)))
 }
 
-pub static ALGORITHMS: [Algorithm; 7] = [
+/// The 8 bytes that 16 hex digits stand for. Empty for anything else.
+pub fn hex_key(digits: &str) -> Vec<u8> {
+    let digits: Option<Vec<u8>> = digits
+        .chars()
+        .filter(|sign| !sign.is_whitespace())
+        .map(|sign| sign.to_digit(16).map(|digit| digit as u8))
+        .collect();
+    match digits {
+        Some(digits) if digits.len() == 16 => digits
+            .chunks(2)
+            .map(|pair| pair[0] << 4 | pair[1])
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn des(key: &[u8]) -> Option<DesCipher> {
+    let key = u64::from_be_bytes(key.try_into().ok()?);
+    Some(DesCipher { key })
+}
+
+/// The owner's code stops the program on hex that it cannot read, so check it first.
+fn des_cannot_run(key: &[u8], text: &str, decrypt: bool) -> Option<&'static str> {
+    let Some(des) = des(key) else {
+        return Some("The key needs exactly 16 digits, each from 0 to 9 or A to F.");
+    };
+    if !decrypt {
+        return None;
+    }
+    if text.is_empty()
+        || !text.len().is_multiple_of(16)
+        || !text.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return Some(
+            "To decrypt, paste an encrypted result into the message box. It is written in hex, in groups of 16 digits, without spaces.",
+        );
+    }
+    let bytes: Vec<u8> = (0..text.len())
+        .step_by(16)
+        .filter_map(|start| u64::from_str_radix(&text[start..start + 16], 16).ok())
+        .flat_map(|block| des.decrypt_block(block).to_be_bytes())
+        .collect();
+    let padding = usize::from(*bytes.last()?);
+    let whole = (1..=8).contains(&padding) && {
+        let (message, filling) = bytes.split_at(bytes.len() - padding);
+        filling.iter().all(|&byte| usize::from(byte) == padding)
+            && std::str::from_utf8(message).is_ok()
+    };
+    (!whole)
+        .then_some("That does not decrypt to text. The key is wrong, or the message was changed.")
+}
+
+pub static ALGORITHMS: [Algorithm; 8] = [
     Algorithm {
         slug: "caesar",
         name: "Caesar cipher",
@@ -340,6 +400,7 @@ pub static ALGORITHMS: [Algorithm; 7] = [
                 "https://en.wikipedia.org/wiki/Caesar_cipher",
             ),
         ],
+        story: None,
         cipher: |key| Box::new(CaesarCipher { key: key[0] }),
     },
     Algorithm {
@@ -361,6 +422,7 @@ pub static ALGORITHMS: [Algorithm; 7] = [
         maths: &["modular-arithmetic"],
         lesson: "by-hand/replacing-letters",
         sources: &[("Wikipedia: Atbash", "https://en.wikipedia.org/wiki/Atbash")],
+        story: None,
         cipher: |_| Box::new(Atbash {}),
     },
     Algorithm {
@@ -429,6 +491,7 @@ pub static ALGORITHMS: [Algorithm; 7] = [
                 "https://cacr.uwaterloo.ca/hac/about/chap2.pdf",
             ),
         ],
+        story: None,
         cipher: |key| {
             Box::new(AffineCipher {
                 a: key[0],
@@ -472,6 +535,7 @@ pub static ALGORITHMS: [Algorithm; 7] = [
             "Wikipedia: Vigenère cipher",
             "https://en.wikipedia.org/wiki/Vigen%C3%A8re_cipher",
         )],
+        story: None,
         cipher: |key| Box::new(VigenereCipher { key: keyword(key) }),
     },
     Algorithm {
@@ -521,6 +585,7 @@ pub static ALGORITHMS: [Algorithm; 7] = [
             "Wikipedia: Hill cipher",
             "https://en.wikipedia.org/wiki/Hill_cipher",
         )],
+        story: None,
         cipher: |key| {
             Box::new(HillCipher {
                 key: key.chunks(2).map(<[u8]>::to_vec).collect(),
@@ -557,6 +622,7 @@ pub static ALGORITHMS: [Algorithm; 7] = [
             "Wikipedia: Rail fence cipher",
             "https://en.wikipedia.org/wiki/Rail_fence_cipher",
         )],
+        story: None,
         cipher: |key| {
             Box::new(RailFenceCipher {
                 rails: key[0].into(),
@@ -589,7 +655,46 @@ pub static ALGORITHMS: [Algorithm; 7] = [
             "Wikipedia: Transposition cipher",
             "https://en.wikipedia.org/wiki/Transposition_cipher",
         )],
+        story: None,
         cipher: |key| Box::new(ColumnarCipher { key: keyword(key) }),
+    },
+    Algorithm {
+        slug: "des",
+        name: "DES",
+        summary: "The Data Encryption Standard: blocks of 64 bits go through 16 rounds of mixing. Its key is too short, and a machine found one in 56 hours in 1998.",
+        kind: "Block cipher: 64 bits at a time",
+        family: "Block ciphers",
+        keys: &[KeyField {
+            id: "des-key",
+            label: "Sample key, 16 hex digits",
+            values: Values::Hex("133457799BBCDFF1"),
+        }],
+        possible_keys: "2⁵⁶, about 72 thousand million million",
+        how: "The message becomes bytes, and every 8 bytes make a block. Padding fills the last one. Each block is shuffled, cut into two halves, and sent through 16 rounds. A round mixes one half with a part of the key, joins it to the other half, and swaps them. The result is written in hex: the digits 0 to 9 and A to F, each for 4 bits. To decrypt, use the round keys backwards.",
+        encrypts: "Shuffle, 16 rounds, swap, shuffle back",
+        decrypts: "The same, with the round keys from last to first",
+        picture: Picture::Story,
+        work: |_, _, _| None,
+        refuse: des_cannot_run,
+        status: Status::Broken,
+        breaks: "Try every key. 56 bits are too few.",
+        maths: &[],
+        lesson: "introduction/what-makes-a-cipher-strong",
+        sources: &[
+            (
+                "NIST: FIPS 46-3, Data Encryption Standard (withdrawn)",
+                "https://csrc.nist.gov/pubs/fips/46-3/final",
+            ),
+            (
+                "J. Orlin Grabbe: The DES Algorithm Illustrated",
+                "https://page.math.tu-berlin.de/~kant/teaching/hess/krypto-ws2006/des.htm",
+            ),
+        ],
+        story: Some(include_str!(concat!(
+            env!("OUT_DIR"),
+            "/algorithms/des.html"
+        ))),
+        cipher: |key| Box::new(des(key).expect("des_cannot_run checks the key")),
     },
 ];
 
@@ -689,6 +794,39 @@ mod tests {
         assert_eq!(caesar.run(&[3], "", false), "");
     }
 
+    #[test]
+    fn des_explains_what_it_cannot_do() {
+        let des = find("des").unwrap();
+        let key = des.starting_key();
+        let secret = des.run(&key, "Namaste", false);
+        assert_eq!(secret.len(), 16);
+        assert_eq!(des.run(&key, &secret, true), "Namaste");
+        for text in ["", "Namaste", "0123", "नमस्ते", "0123456789ABCDEF"] {
+            assert!(des.problem(&key, text, true).is_some(), "{text}");
+            assert_eq!(des.run(&key, text, true), "");
+        }
+        for typed in ["", "1334", "133457799BBCDFFG", "न", "133457799BBCDFF10"] {
+            assert!(des.problem(&hex_key(typed), "Hi", false).is_some());
+        }
+        assert_eq!(hex_key("1334 5779 9bbc dff1"), key);
+    }
+
+    /// The seven parts that the owner asked for, each with something to try or watch.
+    #[test]
+    fn the_des_story_is_complete() {
+        let story = find("des").unwrap().story.unwrap();
+        let titles: Vec<&str> = crate::lessons::body::headings(story)
+            .into_iter()
+            .map(|(_, title)| title)
+            .collect();
+        assert_eq!(titles.len(), 9);
+        assert_eq!(titles[7..], ["Check yourself", "Sources"]);
+        for part in story.split("<h2 ").skip(1).take(7) {
+            assert!(part.contains("{{demo:des-"), "{}", &part[..60]);
+        }
+        assert!(parse_body(story).is_ok());
+    }
+
     /// Pages has no fallback, so each address needs its own file.
     #[test]
     fn every_algorithm_is_published() {
@@ -724,7 +862,8 @@ mod tests {
                     "Substitution",
                     vec!["caesar", "atbash", "affine", "vigenere", "hill"]
                 ),
-                ("Transposition", vec!["rail-fence", "columnar"])
+                ("Transposition", vec!["rail-fence", "columnar"]),
+                ("Block ciphers", vec!["des"])
             ]
         );
         assert_eq!(names("vigenere"), [("Substitution", vec!["vigenere"])]);

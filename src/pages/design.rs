@@ -13,6 +13,7 @@ use crate::{
         algorithm_nav::AlgorithmNav,
         alphabet_strip::AlphabetStrip,
         badge::{Badge, Status},
+        bit_field::{Bit, BitField, Frame},
         bit_row::BitRow,
         callout::Callout,
         cipher_wheel::CipherWheel,
@@ -593,6 +594,7 @@ fn Motion() -> impl IntoView {
     let replays = Trigger::new();
     let step = RwSignal::new(0_usize);
     let grid_step = RwSignal::new(0_usize);
+    let field_step = RwSignal::new(0_usize);
     let letters_step = RwSignal::new(0_usize);
     let grid_letters: Vec<char> = "MEETMEATNINE".chars().collect();
     let places = (0..12).map(|place| (place / 4, place % 4)).collect();
@@ -771,6 +773,28 @@ fn Motion() -> impl IntoView {
                 <LetterBars title="Letters in a message" bars=ranked(&counts(WORKBENCH)) top=58_u32 />
             </Specimen>
             <Specimen
+                name="Bit field"
+                source="bit_field::BitField"
+                when="Bits that travel, so that the reader can follow each one through a shuffle. Give every step the same squares in the same order. Add a StepPlayer and a sentence for each step."
+                code="<BitField\n    columns=8.0\n    rows=2.0\n    frame=Signal::derive(move || Frame { bits: bits(step.get()), ..Default::default() })\n    label=\"Sixteen bits\"\n/>"
+            >
+                <BitField
+                    columns=8.0
+                    rows=2.0
+                    frame=Signal::derive(move || Frame {
+                        bits: (0..16_usize)
+                            .map(|place| {
+                                let to = if field_step.get() == 0 { place } else { 7 * place % 16 };
+                                Bit::at(to, 8, byte.get() & (0x80 >> (place % 8)) != 0)
+                            })
+                            .collect(),
+                        ..Default::default()
+                    })
+                    label="Sixteen bits that change places"
+                />
+                <StepPlayer step=field_step last=1 />
+            </Specimen>
+            <Specimen
                 name="Bit row"
                 source="bit_row::BitRow"
                 when="One byte as eight squares. The reader can flip them when that teaches something."
@@ -808,6 +832,16 @@ fn Demos() -> impl IntoView {
         ("polybius", Demo::Polybius),
         ("workbench", Demo::Workbench),
         ("homophones", Demo::Homophones),
+        ("des-history", Demo::DesHistory),
+        ("des-journey", Demo::DesJourney),
+        ("des-round", Demo::DesRound),
+        ("des-mixer", Demo::DesMixer),
+        ("des-s-box", Demo::DesSBox),
+        ("des-keys", Demo::DesKeys),
+        ("des-machine", Demo::DesMachine),
+        ("des-avalanche", Demo::DesAvalanche),
+        ("des-blocks", Demo::DesBlocks),
+        ("des-crack", Demo::DesCrack),
     ]
     .map(|(name, demo)| {
         view! {
