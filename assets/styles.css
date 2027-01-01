@@ -710,6 +710,68 @@ button.bit:active { transform: scale(0.92); }
 .guess-status { min-height: 3em; font-weight: 600; }
 .guess-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
+/* ---- DES ---- */
+
+/* Bits keep their identity and travel. Both digits are there, so a change can wait for the landing. */
+.bit-field { position: relative; width: 100%; max-width: calc(var(--columns) * 2.5rem); aspect-ratio: var(--columns) / var(--rows); margin-top: 1rem; container-type: inline-size; }
+.field-bit { position: absolute; inset: 0 auto auto 0; width: calc(100% / var(--columns)); height: calc(100% / var(--rows)); font: 600 calc(55cqi / var(--columns)) / 1 var(--mono); transition: transform var(--slow) var(--ease), opacity var(--fast); transition-delay: calc(var(--turn) * 30ms), 0ms; }
+.field-bit > * { position: absolute; inset: 1px; display: grid; place-items: center; border: 1px solid var(--control); background: var(--surface); color: var(--text); font-style: normal; font-weight: 600; }
+.field-bit > b { border-color: var(--kumkum); background: var(--kumkum); color: #fff; opacity: 0; transition: opacity var(--fast); }
+.field-on > b { opacity: 1; }
+.field-marked > :is(i, b) { border: 2px dashed var(--haldi); }
+.field-gone { opacity: 0; }
+.field-late .field-bit { transition-delay: calc(var(--turn) * 30ms), calc(var(--slow) * 0.75 + var(--turn) * 30ms); }
+.field-late .field-bit > b { transition-delay: calc(var(--slow) * 0.75); }
+.field-label { position: absolute; display: flex; align-items: center; height: calc(100% / var(--rows)); color: var(--muted); font-size: clamp(0.8125rem, 2.6cqi, 1rem); font-weight: 600; line-height: 1.1; white-space: nowrap; }
+
+.demo .six-bits { grid-template-columns: repeat(6, minmax(0, 3rem)); }
+.s-box { margin-top: 0.75rem; }
+.s-box :is(th, td) { min-width: 2.25rem; }
+
+.machine { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); align-items: start; gap: 2rem clamp(1.5rem, 4vw, 4rem); margin-top: 0.5rem; }
+.machine-plan { display: block; width: 100%; }
+.machine-side { position: sticky; top: 1rem; display: grid; gap: 0.5rem; min-width: 0; }
+.machine-side h3 { margin-top: 0.75rem; }
+.machine-plan rect { fill: var(--surface); stroke: var(--line); }
+.machine-plan text { fill: var(--text); font: 600 14px var(--font); text-anchor: middle; }
+.machine-wire { fill: none; stroke: var(--control); }
+.machine-stage { cursor: pointer; }
+.machine-stage:hover rect, .machine-done rect { stroke: var(--control); }
+.machine-done rect { fill: var(--sunken); }
+.machine-here rect { fill: var(--kumkum); stroke: var(--haldi); stroke-width: 2; }
+.machine-here text { fill: #fff; }
+.machine-plan .machine-packet { fill: var(--haldi); stroke: var(--bg); stroke-width: 1; pointer-events: none; transition: transform var(--slow) var(--ease), opacity var(--move) var(--ease); }
+.machine-plan .machine-right { fill: var(--text); }
+.machine-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); align-content: start; gap: 0.75rem 1rem; min-height: 12.5rem; margin: 0; }
+.machine-values dt { color: var(--muted); font-size: 1rem; }
+.machine-values dd { margin: 0; font: 600 1rem/1.5 var(--mono); }
+
+.des-blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.des-blocks li { display: grid; align-content: start; padding: 0.5rem 0.75rem; border: 1px solid var(--line); background: var(--sunken); }
+.des-blocks span { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.des-blocks small { min-height: 1.6em; font-size: 0.9375rem; font-weight: 600; }
+.des-blocks .block-same { border: 2px solid var(--warn); }
+
+.crack-blocks { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.crack-map { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; width: 100%; max-width: 26rem; margin-top: 0.75rem; }
+.crack-map > span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--line); color: var(--text); font: 700 0.875rem/1 var(--mono); }
+.crack-map .crack-tried { background: var(--line); }
+.crack-map .crack-alarm { border-color: var(--warn); background: var(--warn); color: var(--on-warn); }
+.crack-map .crack-found { border: 2px solid var(--haldi); background: var(--kumkum); color: #fff; }
+.crack-map .icon { width: 100%; height: 100%; }
+.crack-start { justify-self: start; }
+
+.story-contents { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.story-contents p { font-weight: 650; }
+.story-contents ol { columns: 16rem; margin: 0.5rem 0 0; padding-left: 1.5rem; }
+.story-contents a { display: inline-block; padding-block: 0.375rem; }
+
+@media (max-width: 64rem) {
+    .machine { grid-template-columns: minmax(0, 1fr); }
+    .machine-side { position: static; }
+    .machine-plan { max-width: 21rem; margin-inline: auto; }
+}
+
 /* ---- Less motion ---- */
 
 /* The header button stops what moves by itself. Demos still answer the reader. */

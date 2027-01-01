@@ -9,7 +9,10 @@ use crate::{
     components::{
         badge::Badge,
         callout::Callout,
-        demos::moving_letters::{column_layout, rail_layout},
+        demos::{
+            DemoView,
+            moving_letters::{column_layout, rail_layout},
+        },
         facts_table::FactsTable,
         key_fields::{KeyFields, key_numbers, key_parts},
         letter_grid::LetterGrid,
@@ -17,9 +20,12 @@ use crate::{
         panel::{Panel, ResultField, TextField},
         step_player::StepPlayer,
     },
-    lessons,
+    lessons::{
+        self,
+        body::{Block, headings, parse_body},
+    },
     library::{ALGORITHMS, ALPHABET, Algorithm, Picture, find, find_concept},
-    pages::not_found::NotFoundPage,
+    pages::{lesson::scroll_to_part, not_found::NotFoundPage},
 };
 
 #[component]
@@ -62,7 +68,7 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
     let title = match algorithm.picture {
         Picture::Alphabet | Picture::KeyLetters => Some("The first letter, worked out"),
         Picture::Pairs => Some("The first pair, worked out"),
-        Picture::Rails | Picture::Columns => None,
+        Picture::Rails | Picture::Columns | Picture::Story => None,
     };
     let worked = title.map(|title| {
         let words = move || match working() {
@@ -146,7 +152,41 @@ fn AlgorithmView(algorithm: &'static Algorithm) -> impl IntoView {
             <ul>{sources}</ul>
             </div>
             </div>
+            {algorithm.story.map(|story| view! { <Story story /> })}
         </article>
+    }
+}
+
+/// The long explanation, with links to its parts.
+#[component]
+fn Story(story: &'static str) -> impl IntoView {
+    let contents = headings(story)
+        .into_iter()
+        .map(|(id, title)| {
+            view! {
+                <li>
+                    <a href=format!("#{id}")>{title}</a>
+                </li>
+            }
+        })
+        .collect_view();
+    let blocks = parse_body(story)
+        .expect("a test checks the stories")
+        .into_iter()
+        .map(|block| match block {
+            Block::Html(html) => {
+                view! { <div class="lesson-text" inner_html=html></div> }.into_any()
+            }
+            Block::Demo(demo) => view! { <DemoView demo /> }.into_any(),
+        })
+        .collect_view();
+    Effect::new(|_| scroll_to_part());
+    view! {
+        <nav class="story-contents" aria-label="On this page">
+            <p>"On this page"</p>
+            <ol>{contents}</ol>
+        </nav>
+        {blocks}
     }
 }
 
@@ -183,6 +223,7 @@ fn CipherPicture(
             </p>
         }
         .into_any(),
+        Picture::Story => ().into_any(),
         Picture::Rails | Picture::Columns => {
             view! { <MovingPicture algorithm numbers message decrypt /> }.into_any()
         }

@@ -3,6 +3,7 @@
 mod cipher_wheel;
 mod clock;
 mod compare_hashes;
+mod des;
 mod encoding;
 mod first_letters;
 mod hanuman;
@@ -27,7 +28,7 @@ use leptos::prelude::*;
 
 use crate::lessons::{
     body::Demo,
-    history::{EARLY, MODERN},
+    history::{DES, EARLY, MODERN},
 };
 
 #[component]
@@ -58,5 +59,15 @@ pub fn DemoView(demo: Demo) -> impl IntoView {
         Demo::Polybius => view! { <polybius::PolybiusDemo /> }.into_any(),
         Demo::Workbench => view! { <workbench::WorkbenchDemo /> }.into_any(),
         Demo::Homophones => view! { <homophones::HomophonesDemo /> }.into_any(),
+        Demo::DesHistory => view! { <timeline::Timeline events=DES /> }.into_any(),
+        Demo::DesJourney => view! { <des::journey::JourneyDemo /> }.into_any(),
+        Demo::DesRound => view! { <des::round::RoundDemo /> }.into_any(),
+        Demo::DesMixer => view! { <des::mixer::MixerDemo /> }.into_any(),
+        Demo::DesSBox => view! { <des::s_box::SBoxDemo /> }.into_any(),
+        Demo::DesKeys => view! { <des::keys::KeysDemo /> }.into_any(),
+        Demo::DesMachine => view! { <des::machine::MachineDemo /> }.into_any(),
+        Demo::DesAvalanche => view! { <des::avalanche::AvalancheDemo /> }.into_any(),
+        Demo::DesBlocks => view! { <des::blocks::BlocksDemo /> }.into_any(),
+        Demo::DesCrack => view! { <des::crack::CrackDemo /> }.into_any(),
     }
 }

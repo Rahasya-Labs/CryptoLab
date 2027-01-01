@@ -271,13 +271,70 @@ pub static MODERN: &[Event] = &[
     },
 ];
 
+pub static DES: &[Event] = &[
+    Event {
+        sort_year: 1971,
+        date: "1971",
+        title: "Lucifer",
+        text: "Horst Feistel and his colleagues at IBM design a family of ciphers called Lucifer. One later version has a key of 128 bits. The DES rounds grow out of this work.",
+        debated: false,
+        source_name: "Wikipedia: Lucifer (cipher)",
+        source_url: "https://en.wikipedia.org/wiki/Lucifer_(cipher)",
+    },
+    Event {
+        sort_year: 1975,
+        date: "1975 to 1976",
+        title: "A public proposal, and suspicion",
+        text: "The United States publishes IBM's design and asks for comments. The National Security Agency (NSA) had taken part, and the key now had only 56 bits. Martin Hellman and Whitfield Diffie object to the short key and to the unexplained S-boxes. In 1978 a Senate committee writes that the NSA convinced IBM that a shorter key was enough. How far the NSA shaped the design is still argued about.",
+        debated: true,
+        source_name: "Wikipedia: Data Encryption Standard",
+        source_url: "https://en.wikipedia.org/wiki/Data_Encryption_Standard",
+    },
+    Event {
+        sort_year: 1977,
+        date: "1977",
+        title: "DES becomes a standard",
+        text: "It is published as FIPS 46, for protecting government data that is sensitive but not classified. Industry takes it up too.",
+        debated: false,
+        source_name: "NIST: NIST withdraws outdated Data Encryption Standard",
+        source_url: "https://www.nist.gov/news-events/news/2005/06/nist-withdraws-outdated-data-encryption-standard",
+    },
+    Event {
+        sort_year: 1994,
+        date: "1994",
+        title: "A secret about the S-boxes comes out",
+        text: "Don Coppersmith of IBM writes that his team had known by 1974 of an attack called differential cryptanalysis, and had built the S-boxes to resist it. They had kept quiet about it after talks with the NSA. Outside researchers had published the attack only in the late 1980s.",
+        debated: false,
+        source_name: "Wikipedia: Differential cryptanalysis",
+        source_url: "https://en.wikipedia.org/wiki/Differential_cryptanalysis",
+    },
+    Event {
+        sort_year: 1998,
+        date: "July 1998",
+        title: "Deep Crack finds a key in 56 hours",
+        text: "The Electronic Frontier Foundation (EFF), a civil rights group, builds a machine that tries DES keys and wins a public contest with it.",
+        debated: false,
+        source_name: "EFF: questions and answers about the DES Cracker",
+        source_url: "https://w2.eff.org/Privacy/Crypto/Crypto_misc/DESCracker/HTML/19980716_eff_des_faq.html",
+    },
+    Event {
+        sort_year: 2005,
+        date: "May 2005",
+        title: "The standard is withdrawn",
+        text: "NIST, the US standards institute, says that DES no longer gives the security that government data needs. AES had been chosen to follow it.",
+        debated: false,
+        source_name: "NIST: Withdrawal of FIPS 46-3, FIPS 74 and FIPS 81",
+        source_url: "https://csrc.nist.gov/news/2005/withdrawal-of-fips-46-3-fips-74-and-fips-81",
+    },
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn events_are_in_order_and_sourced() {
-        for events in [EARLY, MODERN] {
+        for events in [EARLY, MODERN, DES] {
             assert!(events.is_sorted_by_key(|e| e.sort_year));
             assert!(events.iter().all(|e| !e.source_name.is_empty()));
             assert!(events.iter().all(|e| e.source_url.starts_with("https://")));
