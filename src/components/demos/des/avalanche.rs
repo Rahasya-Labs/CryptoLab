@@ -131,4 +131,21 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn the_sentence_counts_the_squares() {
+        for round in 0..=LAST {
+            let count = read(&frame(0, false, round).bits).count_ones();
+            let words = explain(0, false, round);
+            assert!(
+                words.contains(&format!(", {count} of 64 bits differ")),
+                "{words}"
+            );
+        }
+        assert!(explain(0, false, 0).ends_with("1 of 64 bits differs."));
+        assert!(explain(0, false, 1).starts_with("After 1 round,"));
+        assert!(explain(0, true, 0).contains("Only the keys differ"));
+        assert!(explain(7, true, LAST).contains("parity bit"));
+        assert!(!explain(7, false, LAST).contains("parity bit"));
+    }
 }

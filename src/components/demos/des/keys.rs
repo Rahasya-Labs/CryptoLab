@@ -126,4 +126,37 @@ mod tests {
     fn sixteen_rounds_make_a_full_turn() {
         assert_eq!((turned(1), turned(16)), (1, 28));
     }
+
+    /// Round keys 1 and 16 of the worked example by J. Orlin Grabbe.
+    #[test]
+    fn the_last_sentence_gives_the_published_round_key() {
+        for (round, key) in [(1, "1B02EFFC7072"), (16, "CB3D8B0E17F5")] {
+            let words = explain(LAST, round).replace('\u{a0}', "");
+            assert!(
+                words.ends_with(&format!("round key {round}: {key}.")),
+                "{words}"
+            );
+        }
+    }
+
+    /// FIPS 46-3: rounds 1, 2, 9 and 16 turn one place, the others two.
+    #[test]
+    fn the_sentence_counts_the_turns() {
+        let mut total = 0;
+        for round in 1..=16 {
+            let one = [1, 2, 9, 16].contains(&round);
+            total += if one { 1 } else { 2 };
+            let turns = if one { "1 place." } else { "2 places." };
+            let words = explain(3, round);
+            assert!(
+                words.contains(&format!("Round {round} turns {turns}")),
+                "{words}"
+            );
+            assert!(
+                words.contains(&format!("it makes {total} in all")),
+                "{words}"
+            );
+            assert_eq!(words.contains("a full turn"), round == 16);
+        }
+    }
 }

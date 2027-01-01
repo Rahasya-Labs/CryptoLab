@@ -161,4 +161,31 @@ mod tests {
             assert_eq!(at(LAST), states[round - 1]);
         }
     }
+
+    /// The sentences give the values that the squares show.
+    #[test]
+    fn the_sentences_agree_with_the_squares() {
+        for round in 1..=16 {
+            let start = frame(0, round);
+            let (left, right) = (half(&start, LEFT), half(&start, RIGHT));
+            let first = explain(0, round);
+            assert!(first.starts_with(&format!("Before round {round}.")));
+            assert!(first.contains(&format!("Left: {}.", hex(left, 8))));
+            assert!(first.contains(&format!("Right: {}.", hex(right, 8))));
+            let last = explain(LAST, round);
+            assert!(last.ends_with(&format!("is back: {}.", hex(left, 8))));
+        }
+    }
+
+    /// Round keys 1 and 16 of the worked example by J. Orlin Grabbe.
+    #[test]
+    fn the_sentence_names_the_published_round_key() {
+        for (round, key) in [(1, "1B02EFFC7072"), (16, "CB3D8B0E17F5")] {
+            let words = explain(2, round).replace('\u{a0}', "");
+            assert!(
+                words.ends_with(&format!("round key {round}: {key}.")),
+                "{words}"
+            );
+        }
+    }
 }

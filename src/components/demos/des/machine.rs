@@ -203,4 +203,35 @@ mod tests {
         assert_eq!(facts(LAST, block())[0].1, hex(result, 16));
         assert_eq!(facts(17, block())[5].1, hex(halves(block(), KEY)[16].1, 8));
     }
+
+    #[test]
+    fn every_stage_has_its_name_and_values() {
+        assert_eq!(name(0), "Message");
+        assert_eq!((name(2), name(17)), ("Round 1".into(), "Round 16".into()));
+        assert_eq!(
+            (name(18), name(LAST)),
+            ("Swap".into(), "Last shuffle".into())
+        );
+        for step in 0..=LAST {
+            let round = (2..=17).contains(&step);
+            assert_eq!(facts(step, block()).len() == 6, round, "{step}");
+            assert_eq!(
+                explain(step).contains("round key and joined"),
+                round,
+                "{step}"
+            );
+        }
+    }
+
+    /// What leaves one stage is what comes into the next.
+    #[test]
+    fn values_pass_from_stage_to_stage() {
+        let value = |step, place: usize| facts(step, block())[place].1.clone();
+        assert_eq!((value(1, 0), value(1, 1)), (value(2, 0), value(2, 1)));
+        for step in 2..17 {
+            assert_eq!(value(step, 4), value(step + 1, 0), "{step}");
+            assert_eq!(value(step, 5), value(step + 1, 1), "{step}");
+        }
+        assert_eq!((value(18, 0), value(18, 1)), (value(17, 5), value(17, 4)));
+    }
 }

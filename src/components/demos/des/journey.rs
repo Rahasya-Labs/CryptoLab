@@ -138,4 +138,30 @@ mod tests {
             assert!(rows.iter().all(|&row| row == rows[0]));
         }
     }
+
+    /// The result was worked out with OpenSSL, by way of Python's `cryptography`.
+    #[test]
+    fn the_last_sentence_gives_the_encrypted_block() {
+        let words = explain(LAST).replace('\u{a0}', "");
+        assert!(words.contains("3076512F4AAEBED1"), "{words}");
+        for step in 0..LAST {
+            assert!(!explain(step).contains("encrypted block"), "{step}");
+            assert_ne!(explain(step), explain(step + 1));
+        }
+    }
+
+    #[test]
+    fn the_names_beside_the_squares_follow_the_halves() {
+        let names = |step| -> Vec<String> {
+            frame(step)
+                .labels
+                .into_iter()
+                .map(|label| label.2)
+                .collect()
+        };
+        assert_eq!(names(0).concat(), "Namaste!");
+        assert_eq!(names(2), ["Left", "Right"]);
+        assert_eq!(names(4), ["Right", "Left"]);
+        assert_eq!(names(LAST).concat(), "3076512F4AAEBED1");
+    }
 }
